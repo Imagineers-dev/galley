@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.8.0', change: 'Diagrams: draw architectures, flows and data models yourself in HTML and SVG (no Mermaid), following book_guide topic "diagrams", and attach them with book_attach diagram: true. The book shows each at the page\'s width, shaped by its viewBox.' },
   { version: '0.7.0', change: 'Icons are required: anything new the sidebar shows (a feature, a section, a written document, slides or a file) comes with an icon that fits it, passed as icon to book_add_feature, book_section, book_write or book_attach. Find one with book_find_icon.' },
   { version: '0.6.0', change: "The editor's day: the editor plans what they will work on each day, per book. book_pickup and book_today show today's plan; work on it, and when asked for something not on it, say so and ask whether to add it to today or plan it for another day (book_plan)." },
   { version: '0.5.0', change: 'Written documents: write research, notes and studies with book_write, as HTML or Markdown; they read as pages of the book, with no why, what or how. book_attach is for slides and files.' },
@@ -116,6 +117,10 @@ neither ask for nor allow says so with \`book_beyond\` and needs its own What yo
   tone, to \`book_add_feature\`, \`book_section\`, \`book_write\` or \`book_attach\`. The tools refuse a new one
   without it. Change or give one later with \`book_icon\`, and give one to anything you touch that has none.
   Tones name kinds of things; they never stand for a state.
+- Draw how a feature works when the team needs to see it, or when you change its shape: its containers, its
+  components, a flow through it, its data. A diagram is an HTML file you draw yourself in SVG, never Mermaid or
+  another diagram language. Read \`book_guide\` with \`topic: "diagrams"\` first, then attach it to the feature
+  with \`book_attach\` \`diagram: true\`. Draw it again on the same asset when the system changes.
 - Any other file (a PDF, an image, a video, up to 20 MB) goes through \`galley attach <file>\` in the repository,
   so its bytes never pass through your context. A new version keeps the same asset: name it with \`asset\`.
 

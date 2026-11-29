@@ -15,21 +15,21 @@ const TEXT_LIMIT = 1024 * 1024;
 
 export function registerAssetTools(server: McpServer) {
   server.registerTool('book_attach', {
-    description: 'Attach slides or a file as HTML or markdown text (to write a document to read, use book_write): to a feature (feature: its id), where the team reads and presents it, or to a section (section: its slug, "research" when left out; folder: a path such as "market/competitors", made by naming it; tags; informs: the features it led to). See the sections with book_sections. Slides are an HTML deck (slides: true). A new one needs an icon that fits it (book_find_icon). With asset: its id, attaches a new version, moves it or retags it, and text may be left out. For PDFs, images, video and other files, run `galley attach <file> …` in the repository.',
+    description: 'Attach slides, a diagram or a file as HTML or markdown text (to write a document to read, use book_write). A diagram (diagram: true) is an HTML file you draw yourself, one SVG with a viewBox: read book_guide topic "diagrams" before drawing one. Attach it to a feature (feature: its id), where the team reads and presents it, or to a section (section: its slug, "research" when left out; folder: a path such as "market/competitors", made by naming it; tags; informs: the features it led to). See the sections with book_sections. Slides are an HTML deck (slides: true). A new one needs an icon that fits it (book_find_icon). With asset: its id, attaches a new version, moves it or retags it, and text may be left out. For PDFs, images, video and other files, run `galley attach <file> …` in the repository.',
     inputSchema: {
       book, asset: z.string().optional(), title: z.string().optional(), slug: z.string().optional(), about: z.string().optional(),
       feature: z.string().optional(), section: z.string().optional(), folder: z.string().optional(), tags: z.array(z.string()).optional(), informs: z.array(z.string()).optional(),
-      slides: z.boolean().optional(), icon: iconInput.optional(), name: z.string().optional().describe('The file name, e.g. "pricing-review.html" or "interviews.md"; its extension says what it is'),
+      slides: z.boolean().optional(), diagram: z.boolean().optional().describe('An architecture, a flow or a data model you drew in HTML and SVG; shown at the page\'s width, shaped by its viewBox'), icon: iconInput.optional(), name: z.string().optional().describe('The file name, e.g. "pricing-review.html" or "interviews.md"; its extension says what it is'),
       text: z.string().optional().describe('The whole file, at most 1 MB'),
     },
-  }, ({ book: n, asset, title, slug, about, feature, section, folder, tags, informs, slides, icon, name, text }, x) => run(async () => {
+  }, ({ book: n, asset, title, slug, about, feature, section, folder, tags, informs, slides, diagram, icon, name, text }, x) => run(async () => {
     const by = as(x, n);
-    const mark = iconFor(!asset, icon, slides ? 'slides' : 'file');
+    const mark = iconFor(!asset, icon, diagram ? 'diagram' : slides ? 'slides' : 'file');
     if ((text === undefined) !== (name === undefined)) throw new Refused(['A file comes with both its name and its text.']);
     if (text !== undefined && Buffer.byteLength(text) > TEXT_LIMIT) throw new Refused(['Text is at most 1 MB here; attach a larger file with `galley attach`.']);
     const place = feature ? { feature } : section !== undefined || folder !== undefined || tags || informs ? { section, folder, tags, informs } : undefined;
     const file = text !== undefined && name !== undefined ? { name, bytes: new TextEncoder().encode(text) } : undefined;
-    const record = await attach(n, by, { asset, title, slug, about, slides, place, icon: mark, file });
+    const record = await attach(n, by, { asset, title, slug, about, slides, diagram, place, icon: mark, file });
     return { attached: record.id, file: record.body.file };
   }));
 

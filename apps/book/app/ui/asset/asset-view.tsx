@@ -3,6 +3,7 @@
 // file's own address (by hash); markdown and text are read here, so they are shown through the book's own parts.
 import type { Asset } from '../../../lib/book/asset-types';
 import { formOf } from '../../../lib/book/asset-types';
+import { DIAGRAM_ASPECT } from '../../../lib/book/diagram';
 import { href } from '../../../lib/routes';
 import { readRange } from '../../../lib/store/files';
 import { Prose } from '../parts/prose';
@@ -17,8 +18,9 @@ export async function AssetView({ book, asset }: { book: string; asset: Asset })
   const text = async () => (asset.file.size <= TEXT_SHOWN ? (await readRange(book, asset.file.hash, asset.file.size))?.toString('utf8') : undefined);
   switch (form) {
     case 'slides':
+    case 'diagram':
     case 'page':
-      return <SlideFrame src={src} title={asset.title} slides={form === 'slides'} />;
+      return <SlideFrame src={src} title={asset.title} shape={form} aspect={form === 'diagram' ? (asset.aspect ?? DIAGRAM_ASPECT) : undefined} />;
     case 'markdown': {
       const words = await text();
       return words !== undefined ? <div className={styles.reading}><Prose text={words} dropTitle /></div> : <Download src={src} name={asset.file.name} />;

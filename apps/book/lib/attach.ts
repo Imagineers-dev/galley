@@ -3,11 +3,13 @@
 // The bytes are kept first, outside the queue, so a large file never holds up other writes to the book; bytes whose
 // record is refused stay unreferenced and harmless (the same bytes are one file).
 import { type Asset, MAX_FILE_BYTES, RESEARCH, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from './book/asset-types';
+import { aspectOf } from './book/diagram';
 import { htmlTitle } from './book/html';
 import type { Icon } from './book/icons';
 import { typeOf } from './book/file-types';
 import { type BookRecord, ids, slugify } from './book/types';
-import { putFile } from './store/files';
+import { putFile, readRange } from './store/files';
+import { readCurrent } from './store/records';
 import { Refused, writeFrom } from './write';
 
 /** Where an asset sits: on a feature, or in a section's folder with its tags and the features it informs. */
@@ -22,6 +24,8 @@ export type Attaching = {
   slides?: boolean;
   /** Written in the book, to read as a page (HTML or Markdown), rather than attached as a file. */
   written?: boolean;
+  /** An HTML file drawn as a diagram, shown in a frame of its own shape; choosing it stops slides, and slides stop it. */
+  diagram?: boolean;
   place?: Placing;
   /** How the sidebar and its page mark it; a new version without one keeps the icon it had. */
   icon?: Icon;
@@ -45,6 +49,15 @@ const placed = (old: Partial<Asset>, place: Placing | undefined): Partial<Asset>
 
 const defined = (body: Record<string, unknown>) => Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined));
 
+/** The shape of the drawing already in the book, when an HTML file there is made a diagram without a new file. */
+async function kept(book: string, a: Attaching): Promise<number | undefined> {
+  if (!a.diagram || a.file || !a.asset) return undefined;
+  const was = (await readCurrent(book)).find((r) => r.id === a.asset)?.body as Partial<Asset> | undefined;
+  if (was?.file?.type !== 'text/html' || was.aspect !== undefined) return undefined;
+  const bytes = await readRange(book, was.file.hash, was.file.size);
+  return bytes ? aspectOf(bytes.toString('utf8')) : undefined;
+}
+
 export async function attach(book: string, by: string, a: Attaching): Promise<BookRecord> {
   let file: Asset['file'] | undefined;
   if (a.file) {
@@ -53,6 +66,7 @@ export async function attach(book: string, by: string, a: Attaching): Promise<Bo
     if (bytes.length > MAX_FILE_BYTES) throw new Refused(['A file is at most 20 MB.']);
     file = { name, type: typeOf(name, bytes), size: bytes.length, hash: await putFile(book, bytes) };
   }
+  const drawn = file?.type === 'text/html' && a.file ? aspectOf(new TextDecoder().decode(a.file.bytes)) : await kept(book, a);
   return writeFrom(book, (now) => {
     const old = a.asset ? now.get(a.asset) : undefined;
     if (a.asset && old?.kind !== 'asset') throw new Refused([`No asset "${a.asset}" in this book.`]);
@@ -66,10 +80,14 @@ export async function attach(book: string, by: string, a: Attaching): Promise<Bo
     const kept = file ?? was.file;
     if (!kept) throw new Refused(['Attach a file.']);
     // A new file that is not HTML cannot be slides, so it stops being slides; otherwise the choice holds until changed.
-    const slides = a.slides === true ? true : kept.type !== 'text/html' ? undefined : a.slides === undefined ? was.slides : undefined;
+    // Slides and a diagram are both HTML shown in a frame: choosing one stops the other.
+    const html = kept.type === 'text/html';
+    const slides = a.slides === true ? true : !html ? undefined : a.slides === undefined ? (a.diagram ? undefined : was.slides) : undefined;
+    const diagram = a.diagram === true ? true : !html ? undefined : a.diagram === undefined ? (a.slides ? undefined : was.diagram) : undefined;
+    const aspect = diagram ? (drawn ?? (a.file ? undefined : was.aspect)) : undefined;
     // Written holds while the file stays HTML or Markdown; a new file of another kind is attached, not written.
     const written = !WRITTEN_TYPES.includes(kept.type) ? undefined : a.written === undefined ? was.written : a.written || undefined;
-    const body = defined({ ...was, title, slug, ...(a.about !== undefined ? { about: a.about || undefined } : {}), slides, written, ...placed(was, a.place), ...(a.icon ? { icon: a.icon } : {}), file: kept });
+    const body = defined({ ...was, title, slug, ...(a.about !== undefined ? { about: a.about || undefined } : {}), slides, written, diagram, aspect, ...placed(was, a.place), ...(a.icon ? { icon: a.icon } : {}), file: kept });
     return { id: ids.asset(slug), kind: 'asset', by, replaces: null, body };
   });
 }
@@ -84,7 +102,7 @@ export const withdrawAsset = (book: string, by: string, asset: string, reason: s
   });
 
 /** What a person or an agent writes: a document in HTML or Markdown, read as a page of the book. */
-export type Writing = Omit<Attaching, 'file' | 'slides' | 'written'> & { format: 'html' | 'markdown'; text: string };
+export type Writing = Omit<Attaching, 'file' | 'slides' | 'written' | 'diagram'> & { format: 'html' | 'markdown'; text: string };
 
 /** The largest document written in the book (its text): a page, not an archive. */
 export const MAX_WRITTEN_BYTES = 1024 * 1024;

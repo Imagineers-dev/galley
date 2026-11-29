@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { type Asset, MAX_FILE_BYTES, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from '../book/asset-types';
 import { documentsIn } from '../book/assets';
+import { ASPECT_LIMITS } from '../book/diagram';
 import { icon } from './bodies-icon';
 import { RESERVED_SECTIONS, SECTION_SLUG, type Section, sectionNamed } from '../book/sections';
 import { ids } from '../book/types';
@@ -26,6 +27,8 @@ export const assetBodies = {
       informs: z.array(text).max(50).optional(),
       slides: z.literal(true).optional(),
       written: z.literal(true).optional(),
+      diagram: z.literal(true).optional(),
+      aspect: z.number().min(ASPECT_LIMITS.min).max(ASPECT_LIMITS.max).optional(),
       icon: icon.optional(),
       file: z
         .object({
@@ -66,6 +69,9 @@ export function assetRefusals(now: Current, id: string, body: Asset): string[] {
   if (body.slides && body.file.type.split(';')[0].trim().toLowerCase() !== 'text/html') out.push('Slides are an HTML file (text/html).');
   if (body.written && !WRITTEN_TYPES.includes(body.file.type)) out.push('A written document is HTML or Markdown.');
   if (body.written && body.slides) out.push('A document is written to read, or slides to present: not both.');
+  if (body.diagram && body.file.type.split(';')[0].trim().toLowerCase() !== 'text/html') out.push('A diagram is an HTML file (text/html).');
+  if (body.diagram && (body.slides || body.written)) out.push('A diagram is drawn to look at: not slides, and not a written document.');
+  if (body.aspect !== undefined && !body.diagram) out.push('Only a diagram has an aspect.');
   if (now.get(id)?.body.withdrawn && !body.withdrawn) out.push('A withdrawn asset stays withdrawn; attach the file again under a new slug.');
   return out;
 }
