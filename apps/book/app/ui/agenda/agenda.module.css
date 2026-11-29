@@ -1,0 +1,35 @@
+/* A day's plan: rows with a round tick, the item in the reading face, a quiet line under it, and its actions. */
+.inline { display: contents; }
+.list { margin: 0; padding: 0; list-style: none; }
+.row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.tick, .ticked, .mark, .tickedMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  border-radius: var(--radius-pill);
+  color: var(--on-solid);
+  font: 600 var(--ui-meta)/1 var(--face-ui);
+}
+/* An open item: a ring to press. A done one: filled. Read only: the ring is dashed. */
+.tick { border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; }
+.tick:hover { border-color: var(--done); background-color: var(--done-soft); }
+.ticked, .tickedMark { border: 1.5px solid var(--done); background: var(--done); }
+.ticked { cursor: pointer; }
+.mark { border: 1.5px dashed var(--line-strong); background: var(--surface); }
+.body { flex: 1 1 220px; min-width: 0; }
+.text { margin: 0; font: 400 var(--read-note)/1.45 var(--face-read); color: var(--ink); }
+.textDone { margin: 0; font: 400 var(--read-note)/1.45 var(--face-read); color: var(--ink-3); text-decoration: line-through; }
+.meta { margin: 2px 0 0; font: 400 var(--ui-small)/1.5 var(--face-ui); color: var(--ink-3); }
+.actions { flex: none; margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.add { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
+.suggest { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.addForm { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.grow { flex: 1 1 260px; min-width: 0; }
+/* A menu's options can be long: it takes the room there is, never more. */
+.choice { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.dayHead { margin: var(--space-5) 0 var(--space-1); font: 600 var(--ui-body)/var(--ui-row) var(--face-ui); color: var(--ink-2); }
+.dayHead:first-child { margin-top: 0; }

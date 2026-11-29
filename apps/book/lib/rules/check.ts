@@ -7,6 +7,7 @@ import type { Current } from '../book/views';
 import type { Asset } from '../book/asset-types';
 import type { Section } from '../book/sections';
 import { assetRefusals, sectionRefusals } from './bodies-assets';
+import { agendaRefusals } from './bodies-agenda';
 import { bodies } from './bodies';
 import { governingRefusals } from './check-governing';
 import { reviewRefusals, runRefusals, testRefusals } from './check-testing';
@@ -74,7 +75,7 @@ export function refusals(now: Current, record: Proposed): string[] {
     out.push('Only the editor approves, signed in on the website. No agent can record an approval.');
   }
   const answers = record.kind === 'approval' || record.kind === 'reply' || record.kind === 'mark' || record.kind === 'tick' || record.kind === 'promise-approval'
-    || record.kind === 'asset'; // the editor may attach slides and research for the team, like an agent
+    || record.kind === 'asset' || record.kind === 'agenda'; // the editor attaches files and plans their days, like an agent
   if (record.kind === 'work' && record.by === 'editor') out.push(...editorStepRefusals(now, record));
   else if (!answers && record.by === 'editor') out.push('The editor answers papers and messages; agents write the book.');
   if ((record.kind === 'reply' || record.kind === 'mark') && record.by !== 'editor') out.push('Only the person a message is for answers or files it, signed in on the website.');
@@ -191,6 +192,7 @@ export function refusals(now: Current, record: Proposed): string[] {
   out.push(...promiseRefusals(now, record, body));
   out.push(...switchedRefusals(now, record, body));
   out.push(...oversightRefusals(now, record.kind, record.id, body));
+  out.push(...agendaRefusals(now, record.kind, record.id, body));
   const replaced = record.replaces ? now.get(record.replaces) : undefined;
   if (record.replaces && !replaced) out.push(`"${record.replaces}" cannot be replaced: no such record.`);
   if (replaced && !mayReplace(record.kind, replaced.kind)) out.push(`A ${record.kind} cannot replace a ${replaced.kind}.`);

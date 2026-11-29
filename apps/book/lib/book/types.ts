@@ -53,7 +53,9 @@ export type Kind =
   | 'result'
   // Files: slides on a feature, documents in a section (types in ./asset-types), and the sections (./sections)
   | 'asset'
-  | 'section';
+  | 'section'
+  // The editor's plan for a day (types in ./agenda-types)
+  | 'agenda';
 
 export type BookRecord = {
   book: string;

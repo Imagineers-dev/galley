@@ -31,8 +31,8 @@ function waitingFeatures(now: Current): Set<string> {
   return new Set(readingList(now).filter((r) => r.state.status === 'waiting').map((r) => r.feature.id));
 }
 
-export function Sidebar({ book, now, books, waiting, disagreements, open }: {
-  book: string; now: Current; books: BookEntry[]; waiting: number; disagreements: number; open: Set<string>;
+export function Sidebar({ book, now, books, waiting, disagreements, open, toDo }: {
+  book: string; now: Current; books: BookEntry[]; waiting: number; disagreements: number; open: Set<string>; toDo: number;
 }) {
   const words = wordsOf(now);
   const waits = waitingFeatures(now);
@@ -74,6 +74,7 @@ export function Sidebar({ book, now, books, waiting, disagreements, open }: {
       <BookSwitcher book={book} books={books} />
       <nav className={styles.now} aria-label="Now">
         <div className={styles.heading}><Label tone="canvas" gap="none">Now</Label></div>
+        <NavItem to={href.today(book)} kind="primary"><NavIcon name="today" /><NavLabel>Today</NavLabel><Count n={toDo} label="Still to do on today's plan" /></NavItem>
         <NavItem to={href.book(book)} kind="primary"><NavIcon name="stand" /><NavLabel>Overview</NavLabel><Count n={disagreements} tone="event" label="Where the book and the world disagree" /></NavItem>
         <NavItem to={href.inbox(book)} kind="primary"><NavIcon name="inbox" /><NavLabel>Waiting on you</NavLabel><Count n={waiting} tone="waiting" /></NavItem>
         <NavItem to={href.inMotion(book)} kind="primary"><NavIcon name="motion" /><NavLabel>{words.inMotion}</NavLabel></NavItem>

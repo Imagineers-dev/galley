@@ -12,6 +12,17 @@ Galley runs on your machine. The website and the MCP endpoint your agents call a
 is kept in ClickHouse. Nothing leaves the machine, and nothing in the book is ever updated or deleted: every change
 is a new record, so the history is always there to read.
 
+## Planning your day
+
+Each book has a Today page. Say there what you mean to work on in that project today, in a line per item: that
+morning, or days ahead. Tick items off as you go. Nothing rolls over by itself: what a day leaves unfinished waits
+on the next day's page until you do it today, mark it done or let it go. Each item says whether you planned it
+ahead or added it during the day, so you can see when the day drifted.
+
+Your agents read the plan when they pick up the work (`book_today`, and the pick-up's first step). When you ask
+for something that is not on today's plan, they say so and ask whether to add it to today or plan it for another
+day.
+
 ## Slides, research and your own sections
 
 A feature is a chapter of the book. When the team needs to talk one through, an agent (or you, from the feature's

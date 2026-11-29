@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { linkTarget } from '../book/links';
 import { ORDER_LISTS } from '../book/order';
 import { STUDY } from '../book/study-types';
+import { agendaBodies } from './bodies-agenda';
 import { assetBodies } from './bodies-assets';
 import { governingBodies } from './bodies-governing';
 import { icon } from './bodies-icon';
@@ -164,5 +165,6 @@ export const bodies = {
   ...promiseBodies,
   ...oversightBodies,
   ...assetBodies,
+  ...agendaBodies,
   ...studyBodies,
 } as const;

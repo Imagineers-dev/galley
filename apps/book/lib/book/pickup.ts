@@ -4,6 +4,7 @@
 // two disagree, it says so; then it names one first step. A pure view: the repositories report, the book compares.
 import { type Line, diaryDays } from './diary';
 import { type Motion, workInMotion } from './diary-now';
+import { dayForAgents } from './agenda';
 import { attentionOf } from './attention';
 import { livePart } from './live';
 import type { Checkout, Commit } from './record-types';
@@ -28,6 +29,8 @@ export type Pickup = {
   since: { commits: { sha: string; subject: string; at: string }[]; answers: { text: string; at: string }[] };
   disagreements: string[];
   waitingOnYou: number;
+  /** What the editor planned to work on in this book today. */
+  today: ReturnType<typeof dayForAgents>;
   first: string;
 };
 
@@ -101,8 +104,11 @@ export function pickup(book: string, now: Current, person: Person, today: string
 
   const waitingOnYou = attentionOf(book, now, person, today).count;
   const firstNext = leftOff?.next[0]?.text.replace(/^first:\s*/i, '').replace(/^\w/, (c) => c.toUpperCase());
+  // What the editor planned for today comes before what the diary suggested: the plan is the editor's, the diary ours.
+  const planned = dayForAgents(now, today);
+  const step = planned.toDo[0] ? `Today's plan: ${planned.toDo[0].text}` : firstNext;
   const first = answers.length
-    ? `Read what was answered since the diary (${answers.length}), then: ${firstNext ?? wordsOf(now).pickNext}`
-    : (firstNext ?? wordsOf(now).noFirstStep);
-  return { leftOff, repos, since: { commits, answers }, disagreements, waitingOnYou, first };
+    ? `Read what was answered since the diary (${answers.length}), then: ${step ?? wordsOf(now).pickNext}`
+    : (step ?? wordsOf(now).noFirstStep);
+  return { leftOff, repos, since: { commits, answers }, disagreements, waitingOnYou, today: planned, first };
 }

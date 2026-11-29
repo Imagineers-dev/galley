@@ -99,6 +99,13 @@ const say = (call, what) => {
     console.log(JSON.stringify(p, null, 2));
   } else {
     const lines = [`Start here: ${p.first}`, ''];
+    // An older server sends no plan; the editor's plan for today, when there is one, comes first.
+    const plan = p.today ?? { toDo: [], leftOver: [] };
+    if (plan.toDo.length || plan.leftOver.length) {
+      lines.push(plan.toDo.length ? "The editor's plan for today (work on these; ask before anything else):" : 'Nothing is planned for today.', ...plan.toDo.map((i) => `  - ${i.text}`));
+      if (plan.leftOver.length) lines.push(`  ${plan.leftOver.length} left over from earlier days, for the editor to carry on or let go.`);
+      lines.push('');
+    }
     if (p.leftOff) lines.push(`The book left off on ${p.leftOff.day}: ${p.leftOff.headline ?? ''}`, ...p.leftOff.next.map((l) => `  next: ${l.text}`), '');
     lines.push(p.disagreements.length ? 'Where the book and the world disagree:' : 'The book and the world agree.', ...p.disagreements.map((d) => `  - ${d}`));
     for (const r of p.repos) lines.push('', `${r.repo}: ${r.branch} at ${r.head.sha.slice(0, 9)}, ${r.unpushed.length} unpushed, ${r.uncommitted.count} uncommitted (${r.uncommitted.areas.slice(0, 4).map((a) => `${a.area} ${a.files}`).join(', ')})`, ...r.live.map((l) => `  ${l.part}: ${l.says ? l.says.slice(0, 9) : 'does not say'}${l.agrees === false ? `, the book says ${l.bookSays.slice(0, 9)}` : ''}`));

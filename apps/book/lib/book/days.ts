@@ -36,4 +36,6 @@ export function endOfDay(day: string): string {
 /** 0 for Monday … 6 for Sunday: the book's weeks start on Monday. */
 export const weekdayOf = (day: string) => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-export const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+/** A real date written YYYY-MM-DD: 2026-11-31 is not one. */
+export const isDay = (value: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T12:00:00Z`)) && addDays(value, 0) === value;

@@ -33,6 +33,8 @@ export const href = {
   inbox: (book: string, q: Record<string, string | undefined> = {}) => `/${book}/inbox${query(q)}`,
   message: (book: string, id: string) => `/${book}/inbox${query({ m: id })}`,
   diary: (book: string) => `/${book}/diary`,
+  /** What the editor planned to work on in this book today, what earlier days left, and the days planned ahead. */
+  today: (book: string) => `/${book}/today`,
   inMotion: (book: string) => `/${book}/in-motion`,
   read: (book: string) => `/${book}/read`,
   production: (book: string, section?: ProductionSection) => `/${book}/production${section ? `#${section}` : ''}`,

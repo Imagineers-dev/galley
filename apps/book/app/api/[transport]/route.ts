@@ -1,5 +1,6 @@
 // The MCP endpoint at /api/mcp. Every agent signs in with its own key, which names the books it may write.
 import { createMcpHandler, withMcpAuth } from 'mcp-handler';
+import { registerAgendaTools } from '../../../lib/mcp/agenda-tools';
 import { registerAssetTools } from '../../../lib/mcp/asset-tools';
 import { registerIconTools } from '../../../lib/mcp/icon-tools';
 import { registerGuideTools } from '../../../lib/mcp/guide-tools';
@@ -29,6 +30,7 @@ const handler = createMcpHandler((server) => {
   registerAssetTools(server);
   registerSectionTools(server);
   registerIconTools(server);
+  registerAgendaTools(server);
 }, { serverInfo: { name: 'galley', version: GALLEY_VERSION }, instructions: INSTRUCTIONS }, {
   basePath: '/api',
   maxDuration: 60,

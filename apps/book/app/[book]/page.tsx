@@ -5,9 +5,11 @@ import { deliversProduct } from '../../lib/book/study';
 import { featureTree, progress } from '../../lib/book/views';
 import { wordsOf } from '../../lib/book/vocabulary';
 import { loadBook } from '../../lib/load';
+import { href } from '../../lib/routes';
 import { getAttention } from '../../lib/server/attention';
 import { bookFrameOf } from '../../lib/server/book-frame';
 import { Frame } from '../ui/frame';
+import { TodaySection } from '../ui/agenda/today-section';
 import { FeatureCard } from '../ui/overview/feature-card';
 import { WaitingCard } from '../ui/overview/waiting-card';
 import { Section } from '../ui/parts/section';
@@ -30,6 +32,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ book: 
     <Frame book={book} now={now}>
       <Sheet>
         <PageHead eyebrow={words.bookIs} title={String(project.body.title)} lede={String(project.body.forWriter)} aside={waiting} />
+        <TodaySection book={book} here={href.book(book)} />
         <WhereWeStand book={book} p={frame.stand} words={words} delivers={deliversProduct(now)} />
         <Section title={words.featuresTitle}>
           <Flow>{featureTree(now).map((node) => <FeatureCard key={node.id} book={book} now={now} node={node} />)}</Flow>

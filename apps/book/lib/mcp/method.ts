@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.6.0', change: "The editor's day: the editor plans what they will work on each day, per book. book_pickup and book_today show today's plan; work on it, and when asked for something not on it, say so and ask whether to add it to today or plan it for another day (book_plan)." },
   { version: '0.5.0', change: 'Written documents: write research, notes and studies with book_write, as HTML or Markdown; they read as pages of the book, with no why, what or how. book_attach is for slides and files.' },
   { version: '0.4.0', change: 'Icons: give a chapter or feature, a section or a document a Phosphor icon, in a weight and a tone, with book_icon; find one with book_find_icon.' },
   { version: '0.3.0', change: 'Sections: beside the product, a book has Research and any section the team asks for (book_section, book_sections); documents are filed into a section with book_attach section, and read with book_browse, which replaces book_research.' },
@@ -30,7 +31,22 @@ do it, so the editor can follow it without asking and the next agent can pick it
    prints: where the book left off beside what is true now, where they disagree, and the first step.
 2. Settle each disagreement it names, or say why not, before starting new work.
 3. Read \`book_answers\` for what the editor said since the diary.
-4. At the end of the day, write \`book_write_diary\`: what was done, what is next and what waits on the editor.
+4. Read what the editor planned for today: the pick-up shows it, and \`book_today\` reads it. Work on what is
+   planned, in its order.
+5. At the end of the day, write \`book_write_diary\`: what was done, what is next and what waits on the editor.
+
+## The editor's day
+
+The editor plans each day: a few lines per book of what they mean to work on, written that morning or days
+ahead. The plan is how they stay on course, so keep to it with them.
+
+- When the editor asks for something that is not on today's plan, say so in one line before starting, and ask
+  whether to add it to today or plan it for another day. Then do as they say, with \`book_plan\`.
+- When you finish an item, tick it off with \`book_plan\` \`done\`.
+- Write or change the plan only when the editor asks. The diary's "next" is your suggestion for a later day; it
+  never goes on the plan by itself.
+- Items an earlier day left unfinished stay until the editor carries them on or lets them go. Mention them; don't
+  settle them yourself.
 
 ## Before you touch code
 
