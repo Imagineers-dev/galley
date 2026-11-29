@@ -1,3 +1,9 @@
-/* A written document reads like the book's papers: the reading measure, then quiet notes under it. */
-.reading { max-width: var(--read-measure); margin: var(--space-4) 0 var(--space-6); }
+/* A written document reads like the book's papers: the reading measure, and beside it its contents and notes. */
+.reading { margin: var(--space-4) 0 var(--space-6); }
 .led { margin: 0 0 var(--space-1); font: 400 var(--ui-body)/var(--ui-row) var(--face-ui); }
+/* The document's sections, a quiet list to jump with; a subsection sits in under its section. */
+.contents { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+.contents li { margin: 0; }
+.sub { padding-left: var(--space-3); }
+.entry { display: block; padding: 5px 0 5px var(--space-3); font: 400 var(--ui-small)/1.45 var(--face-ui); color: var(--ink-2); text-decoration: none; }
+.entry:hover { color: var(--ink); }

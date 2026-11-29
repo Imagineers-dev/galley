@@ -27,7 +27,7 @@
 .splitSide { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 @container split (min-width: 1040px) {
   .splitIn { grid-template-columns: minmax(0, 760px) minmax(300px, 380px); gap: var(--space-7); }
-  .splitSide { position: sticky; top: 0; }
+  .splitSide { position: sticky; top: var(--below-crumbs); }
 }
 @container split (min-width: 1400px) {
   .splitIn { grid-template-columns: minmax(0, 760px) minmax(380px, 640px); gap: 64px; }
