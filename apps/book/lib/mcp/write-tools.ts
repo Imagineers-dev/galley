@@ -12,7 +12,7 @@ import { promiseBreaks } from '../rules/bodies-promises';
 import { Refused, create, start, writeFrom } from '../write';
 import { add, revise } from './add';
 import { changedFeature, changed } from './changes';
-import { as, book, day, origin, run, starting, verdict } from './run';
+import { as, book, day, iconFor, iconInput, origin, run, starting, verdict } from './run';
 
 const item = z.object({ text: z.string(), work: z.string().optional().describe('The work id this line belongs to') });
 const pointers = z.array(z.object({
@@ -30,10 +30,13 @@ export function registerWriteTools(server: McpServer) {
   }, ({ book: n, title, forWriter, kind }, x) => run(() => start(n, { id: 'project', kind: 'project', by: starting(x, n), replaces: null, body: { title, forWriter, ...(kind ? { kind } : {}) } })));
 
   server.registerTool('book_add_feature', {
-    description: 'Add a feature, named as a noun for what it is (e.g. "Conflict", not "Publish conflict"). parent: the feature it belongs to.',
-    inputSchema: { book, title: z.string(), forWriter: z.string().describe('One sentence: what it does for its users'), parent: z.string().optional() },
-  }, ({ book: n, title, forWriter, parent }, x) =>
-    run(() => create(n, { id: ids.feature(slugify(title)), kind: 'feature', by: as(x, n), replaces: null, body: { title, slug: slugify(title), forWriter, ...(parent ? { parent } : {}) } }, 'book_update_feature')));
+    description: 'Add a feature, named as a noun for what it is (e.g. "Conflict", not "Publish conflict"), with an icon that fits it (book_find_icon). parent: the feature it belongs to.',
+    inputSchema: { book, title: z.string(), forWriter: z.string().describe('One sentence: what it does for its users'), parent: z.string().optional(), icon: iconInput.optional() },
+  }, ({ book: n, title, forWriter, parent, icon }, x) =>
+    run(() => {
+      const mark = iconFor(true, icon, 'feature');
+      return create(n, { id: ids.feature(slugify(title)), kind: 'feature', by: as(x, n), replaces: null, body: { title, slug: slugify(title), forWriter, ...(parent ? { parent } : {}), icon: mark } }, 'book_update_feature');
+    }));
 
   server.registerTool('book_update_feature', {
     description: 'Write a new version of a feature: its title (its id and address stay as they are), what it does for its users, where it stands (two sentences), its account (about: what it is, how its users meet it, what it is made of; markdown, written for its users), the feature it sits under (parent), or how its page shows the features under it (view). The old version is kept.',

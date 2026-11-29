@@ -32,3 +32,12 @@ describe('icons', () => {
     expect(feature({ name: 'rocket', weight: 'heavy' })[0]).toMatch(/feature\.icon\.weight/);
   });
 });
+
+describe('an icon for everything new an agent makes', () => {
+  it('refuses something new without one, keeps one given, and lets a new version go without', async () => {
+    const { iconFor } = await import('../lib/mcp/run');
+    expect(() => iconFor(true, undefined, 'document')).toThrow(/Give the new document an icon/);
+    expect(iconFor(true, { name: 'flask', tone: 'teal' }, 'document')).toEqual({ name: 'flask', tone: 'teal' });
+    expect(iconFor(false, undefined, 'document')).toBeUndefined();
+  });
+});

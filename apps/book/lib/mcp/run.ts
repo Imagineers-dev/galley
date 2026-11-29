@@ -1,6 +1,7 @@
 // Shared plumbing for the book's MCP tools: who is calling and which books their key may write, and how answers
 // and refusals are returned. A tool names its writer with `as(x, book)`, which refuses a book outside the key.
 import { z } from 'zod';
+import { ICON_TONES, ICON_WEIGHTS } from '../book/icons';
 import { isBookName } from '../routes';
 import { reasonsOf } from '../server/errors';
 import { Refused } from '../write';
@@ -30,6 +31,24 @@ export async function run(task: () => Promise<unknown>) {
 }
 
 export const book = z.string().describe('The project, e.g. "example-app".');
+
+/**
+ * The icon an agent gives what it makes: required for anything new that the sidebar shows (a chapter or feature, a
+ * section, a document or slides), so the book reads at a glance. The record's own rules check the name.
+ */
+export const iconInput = z
+  .object({
+    name: z.string().describe('A Phosphor icon name that fits what it is, e.g. "flask", "chart-line-up", "users-three"; find one with book_find_icon'),
+    weight: z.enum(ICON_WEIGHTS).optional().describe('regular when left out; duotone or fill stand out'),
+    tone: z.enum(ICON_TONES).optional().describe('ink when left out; a tone names a kind of thing, never a state'),
+  })
+  .describe('Required for a new one: its icon, chosen for what it is. Find a fitting one with book_find_icon first.');
+
+/** Refused when something new comes without its icon. */
+export function iconFor(isNew: boolean, icon: z.infer<typeof iconInput> | undefined, what: string) {
+  if (isNew && !icon) throw new Refused([`Give the new ${what} an icon that fits it: find one with book_find_icon, then pass icon: { name, weight?, tone? }.`]);
+  return icon ? { name: icon.name, ...(icon.weight ? { weight: icon.weight } : {}), ...(icon.tone ? { tone: icon.tone } : {}) } : undefined;
+}
 export const day = z.string().describe('A date, YYYY-MM-DD');
 export const origin = z
   .union([

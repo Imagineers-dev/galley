@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.7.0', change: 'Icons are required: anything new the sidebar shows (a feature, a section, a written document, slides or a file) comes with an icon that fits it, passed as icon to book_add_feature, book_section, book_write or book_attach. Find one with book_find_icon.' },
   { version: '0.6.0', change: "The editor's day: the editor plans what they will work on each day, per book. book_pickup and book_today show today's plan; work on it, and when asked for something not on it, say so and ask whether to add it to today or plan it for another day (book_plan)." },
   { version: '0.5.0', change: 'Written documents: write research, notes and studies with book_write, as HTML or Markdown; they read as pages of the book, with no why, what or how. book_attach is for slides and files.' },
   { version: '0.4.0', change: 'Icons: give a chapter or feature, a section or a document a Phosphor icon, in a weight and a tone, with book_icon; find one with book_find_icon.' },
@@ -109,9 +110,12 @@ neither ask for nor allow says so with \`book_beyond\` and needs its own What yo
 - Beside the product and Research, the book has the sections the team asks for (meeting notes, design, pitch
   decks). Define one with \`book_section\` only when asked, list them with \`book_sections\`, and file into one with
   \`book_attach\` \`section\`. Read any section with \`book_browse\`.
-- Give a chapter, a feature, a section or a document an icon when the team asks, or when one makes the sidebar
-  easier to scan: find a Phosphor icon with \`book_find_icon\` and set it, with its weight and tone, with
-  \`book_icon\`. Tones name things; they never stand for a state.
+- Everything new the sidebar shows gets an icon that fits what it is, chosen when you make it: a feature, a
+  section, a written document, slides or a file. Find a Phosphor icon with \`book_find_icon\` (search for what it
+  is about: "flask" for an experiment, "users-three" for interviews) and pass it as \`icon\`, with a weight and a
+  tone, to \`book_add_feature\`, \`book_section\`, \`book_write\` or \`book_attach\`. The tools refuse a new one
+  without it. Change or give one later with \`book_icon\`, and give one to anything you touch that has none.
+  Tones name kinds of things; they never stand for a state.
 - Any other file (a PDF, an image, a video, up to 20 MB) goes through \`galley attach <file>\` in the repository,
   so its bytes never pass through your context. A new version keeps the same asset: name it with \`asset\`.
 

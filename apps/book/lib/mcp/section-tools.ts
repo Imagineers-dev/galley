@@ -7,22 +7,25 @@ import { documentsIn, filterDocuments, folderTree, tagCounts } from '../book/ass
 import { sectionNamed, sectionsOf } from '../book/sections';
 import { Refused, writeFrom } from '../write';
 import { load } from './add';
-import { as, book, run } from './run';
+import { as, book, iconFor, iconInput, run } from './run';
 
 export function registerSectionTools(server: McpServer) {
   server.registerTool('book_section', {
-    description: 'Define a section of the book beside the product, when the team asks for one: a library of documents filed in folders and tagged, such as "Meeting notes", "Design" or "Pitch decks". It shows in the sidebar under its title. With the slug of one that exists (Research is "research"), it renames it or changes its line; withdraw takes it away (only once it holds no documents).',
+    description: 'Define a section of the book beside the product, when the team asks for one, with an icon that fits it (book_find_icon): a library of documents filed in folders and tagged, such as "Meeting notes", "Design" or "Pitch decks". It shows in the sidebar under its title. With the slug of one that exists (Research is "research"), it renames it or changes its line; withdraw takes it away (only once it holds no documents).',
     inputSchema: {
       book, title: z.string().describe('What the sidebar calls it, e.g. "Meeting notes"'),
       slug: z.string().optional().describe('Its address, e.g. "meetings"; made from the title when left out'),
       about: z.string().optional().describe('One line on what belongs in it'),
       withdraw: z.string().optional().describe('Why it is taken away, in one line'),
+      icon: iconInput.optional(),
     },
-  }, ({ book: n, title, slug, about, withdraw }, x) => run(async () => {
+  }, ({ book: n, title, slug, about, withdraw, icon: given }, x) => run(async () => {
     const by = as(x, n);
     const s = slug ?? folderPath(title).replace(/\//g, '-').slice(0, 40);
     const record = await writeFrom(n, (now) => {
-      const icon = now.get(`section:${s}`)?.body.icon; // a renamed section keeps its icon
+      // A new section needs its icon (Research, every book's own, is not new); a renamed one keeps the icon it had.
+      const isNew = !now.get(`section:${s}`) && s !== RESEARCH;
+      const icon = iconFor(isNew, given, 'section') ?? now.get(`section:${s}`)?.body.icon;
       return {
         id: `section:${s}`, kind: 'section', by, replaces: null,
         body: { title, slug: s, ...(about ? { about } : {}), ...(icon ? { icon } : {}), ...(withdraw ? { withdrawn: { reason: withdraw } } : {}) },

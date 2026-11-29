@@ -4,6 +4,7 @@
 // record is refused stay unreferenced and harmless (the same bytes are one file).
 import { type Asset, MAX_FILE_BYTES, RESEARCH, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from './book/asset-types';
 import { htmlTitle } from './book/html';
+import type { Icon } from './book/icons';
 import { typeOf } from './book/file-types';
 import { type BookRecord, ids, slugify } from './book/types';
 import { putFile } from './store/files';
@@ -22,6 +23,8 @@ export type Attaching = {
   /** Written in the book, to read as a page (HTML or Markdown), rather than attached as a file. */
   written?: boolean;
   place?: Placing;
+  /** How the sidebar and its page mark it; a new version without one keeps the icon it had. */
+  icon?: Icon;
   file?: { name: string; bytes: Uint8Array };
 };
 
@@ -66,7 +69,7 @@ export async function attach(book: string, by: string, a: Attaching): Promise<Bo
     const slides = a.slides === true ? true : kept.type !== 'text/html' ? undefined : a.slides === undefined ? was.slides : undefined;
     // Written holds while the file stays HTML or Markdown; a new file of another kind is attached, not written.
     const written = !WRITTEN_TYPES.includes(kept.type) ? undefined : a.written === undefined ? was.written : a.written || undefined;
-    const body = defined({ ...was, title, slug, ...(a.about !== undefined ? { about: a.about || undefined } : {}), slides, written, ...placed(was, a.place), file: kept });
+    const body = defined({ ...was, title, slug, ...(a.about !== undefined ? { about: a.about || undefined } : {}), slides, written, ...placed(was, a.place), ...(a.icon ? { icon: a.icon } : {}), file: kept });
     return { id: ids.asset(slug), kind: 'asset', by, replaces: null, body };
   });
 }
