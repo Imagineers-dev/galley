@@ -1,9 +1,7 @@
 'use server';
 // The editor's changes to their plan for a day: add, tick off, move to a later day, let go. Only on the book as it
 // stands (never while reading an earlier day), and every redirect stays on this site (safeBack).
-import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { type AgendaChange, changeAgenda } from '../lib/agenda';
 import { safeBack } from '../lib/book/links';
@@ -11,6 +9,7 @@ import { asOf } from '../lib/load';
 import { href, isBookName } from '../lib/routes';
 import { today } from '../lib/server/clock';
 import { PLAN_REFUSAL_COOKIE } from '../lib/server/agenda';
+import { keepRefusal } from '../lib/server/refusal';
 import { isEditor } from '../lib/server/session';
 import { Refused } from '../lib/write';
 
@@ -38,10 +37,7 @@ export async function changePlan(form: FormData) {
     await changeAgenda(book, 'editor', today(), change);
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
-    // The reason travels in a short-lived cookie the page matches by a one-time mark, never in the address, so no
-    // link can put words of its own on the page.
-    const mark = randomBytes(8).toString('hex');
-    (await cookies()).set(PLAN_REFUSAL_COOKIE, `${mark}|${error.reasons[0] ?? 'That could not be changed.'}`, { httpOnly: true, sameSite: 'strict', path: '/', maxAge: 120 });
+    const mark = await keepRefusal(PLAN_REFUSAL_COOKIE, error.reasons[0] ?? 'That could not be changed.');
     redirect(`${href.today(book)}?plan=${mark}`);
   }
   revalidatePath(`/${book}`, 'layout');
