@@ -14,6 +14,9 @@ export async function callerOf(token: string | undefined | null): Promise<Caller
 
 export const mayWrite = (caller: Caller, book: string) => caller.books.includes(book);
 
+/** A key reads the books it may write; a read-only key, which names none, reads every book. */
+export const mayRead = (caller: Pick<Caller, 'books'>, book: string) => caller.books.length === 0 || caller.books.includes(book);
+
 /** Issues a key and returns its token, the only time it is seen. */
 export async function issueKey(who: string, books: string[], mayStart: boolean): Promise<string> {
   const token = newToken();

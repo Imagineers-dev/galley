@@ -4,16 +4,23 @@ import { z } from 'zod';
 import { ICON_TONES, ICON_WEIGHTS } from '../book/icons';
 import { isBookName } from '../routes';
 import { reasonsOf } from '../server/errors';
+import { mayRead } from '../server/keys';
 import { Refused } from '../write';
 
 export type Extra = { authInfo?: { clientId?: string; extra?: { books?: string[]; mayStart?: boolean } } };
 
+/** The refusal for a book the caller's key does not cover. */
+export const notYourBook = (book: string) => new Refused([`Your key is not for the "${book}" book.`]);
+
 /** The agent writing to `book`, as the book records it; refused when its key does not cover that book. */
 export function as(extra: Extra, book: string): string {
   const books = extra.authInfo?.extra?.books ?? [];
-  if (!books.includes(book)) throw new Refused([`Your key is not for the "${book}" book.`]);
+  if (!books.includes(book)) throw notYourBook(book);
   return `agent:${extra.authInfo?.clientId ?? 'unknown'}`;
 }
+
+/** Whether the calling agent may read `book`: its key names it, or the key is read-only. */
+export const mayReadBook = (extra: Extra, book: string) => mayRead({ books: extra.authInfo?.extra?.books ?? [] }, book);
 
 /** The agent starting `book`: its key must allow starting books, and the name must follow the book-name rule. */
 export function starting(extra: Extra, book: string): string {

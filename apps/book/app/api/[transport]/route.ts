@@ -1,4 +1,4 @@
-// The MCP endpoint at /api/mcp. Every agent signs in with its own key, which names the books it may write.
+// The MCP endpoint at /api/mcp. Every agent signs in with its own key, which names the books it may write and read.
 import { createMcpHandler, withMcpAuth } from 'mcp-handler';
 import { registerAgendaTools } from '../../../lib/mcp/agenda-tools';
 import { registerAssetTools } from '../../../lib/mcp/asset-tools';
@@ -9,6 +9,7 @@ import { INSTRUCTIONS } from '../../../lib/mcp/method';
 import { registerOversightReadTools } from '../../../lib/mcp/oversight-read-tools';
 import { registerOversightTools } from '../../../lib/mcp/oversight-tools';
 import { registerReadTools } from '../../../lib/mcp/read-tools';
+import { readingOnlyTheirBooks } from '../../../lib/mcp/reading';
 import { registerPromiseTools } from '../../../lib/mcp/promise-tools';
 import { registerTestTools } from '../../../lib/mcp/test-tools';
 import { registerSectionTools } from '../../../lib/mcp/section-tools';
@@ -17,7 +18,8 @@ import { registerWriteTools } from '../../../lib/mcp/write-tools';
 import { callerOf } from '../../../lib/server/keys';
 import { GALLEY_VERSION } from '../../../lib/server/version';
 
-const handler = createMcpHandler((server) => {
+const handler = createMcpHandler((mcp) => {
+  const server = readingOnlyTheirBooks(mcp);
   registerGuideTools(server);
   registerReadTools(server);
   registerWriteTools(server);
