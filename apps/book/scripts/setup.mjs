@@ -6,6 +6,7 @@
 //   2. Galley's settings, ~/.config/galley/config.json, with this machine's time zone
 //   3. the `galley` launcher in ~/.config/galley/bin, which adopting repositories call
 //   4. ClickHouse answering, then every migration applied (each one is safe to apply again)
+//   5. whether to bring meetings from Hex into Galley (scripts/setup-hex.ts, also pnpm galley:hex)
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -79,6 +80,9 @@ if (!ping)
 say(true, `ClickHouse answers at ${url}.`);
 const migrated = spawnSync(process.execPath, ['--env-file-if-exists=.env.local', 'scripts/migrate.ts'], { cwd: app, stdio: 'inherit' });
 if (migrated.status !== 0) stop(['The migrations did not apply; the lines above say why.']);
+
+// 5. Meetings from Hex: asked, never assumed.
+spawnSync(process.execPath, ['--env-file-if-exists=.env.local', '--import', './scripts/ts-resolve.mjs', 'scripts/setup-hex.ts'], { cwd: app, stdio: 'inherit' });
 
 const site = process.env.BOOK_URL ?? 'http://127.0.0.1:3300';
 // Something may answer there that is not Galley (another app on the same port): only Galley's own page counts.

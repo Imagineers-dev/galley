@@ -15,6 +15,7 @@
     "migrate": "pnpm --filter @galley/book migrate",
     "key": "pnpm --filter @galley/book key",
     "test": "pnpm --filter @galley/book test",
-    "typecheck": "pnpm --filter @galley/book typecheck"
+    "typecheck": "pnpm --filter @galley/book typecheck",
+    "galley:hex": "pnpm --filter @galley/book galley:hex"
   }
 }
