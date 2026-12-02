@@ -38,7 +38,7 @@ vi.mock('../lib/store/sorting', () => ({
 vi.mock('../lib/server/hex', async (real) => ({
   ...(await real<typeof import('../lib/server/hex')>()),
   meetingOf: async (id: string) => show(id),
-  meetingsSince: async () => ({ meetings: [show('old-1').meeting, show('busy', { status: 'recording' }).meeting], truncated: false }),
+  meetingsSince: async () => [show('old-1').meeting, show('busy', { status: 'recording' }).meeting],
 }));
 
 describe('Galley listening to Hex', () => {
@@ -48,7 +48,7 @@ describe('Galley listening to Hex', () => {
       if (req.headers.authorization !== 'Bearer t0ken') return void res.writeHead(401).end();
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       res.write(': keep-alive\n\n');
-      setTimeout(() => res.end('data: {"type":"meeting.finished","id":"new-1"}\n\ndata: {"type":"meeting.finished","id":"old-1"}\n\n'), 50);
+      setTimeout(() => res.end('data: not json\n\ndata: {"type":"meeting.finished","id":"new-1"}\n\ndata: {"type":"meeting.finished","id":"old-1"}\n\n'), 50);
     });
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
     const home = mkdtempSync(join(tmpdir(), 'hex-'));
@@ -57,7 +57,7 @@ describe('Galley listening to Hex', () => {
   });
   afterAll(() => server.close());
 
-  it('catches up, then brings each finished meeting in once, from its data folder on any system', async () => {
+  it('catches up, then brings each finished meeting in once, past a bad line, from its data folder on any system', async () => {
     (await import('../lib/server/hex-listener')).listen();
     await vi.waitFor(() => expect(arrived).toEqual(expect.arrayContaining(['old-1', 'new-1'])), { timeout: 3_000 });
     expect(arrived.filter((id) => id === 'old-1')).toHaveLength(1);

@@ -23,12 +23,12 @@ export const keep = (kind: SortingKind, id: string, body: unknown) => put(kind, 
 /** Takes one row away. */
 export const drop = (kind: SortingKind, id: string) => put(kind, id, null, true);
 
-/** Every row of one kind as it stands now, newest first, without those taken away. */
-export async function all<T>(kind: SortingKind): Promise<SortingRow<T>[]> {
+/** Every row of one kind as it stands now, newest first, without those taken away; the newest `limit` when given. */
+export async function all<T>(kind: SortingKind, limit = 10_000): Promise<SortingRow<T>[]> {
   const result = await client.query({
     query: `SELECT id, argMax(tuple(body, gone), at) AS v, toString(max(at)) AS last FROM sorting
-            WHERE kind = {kind:String} GROUP BY id HAVING v.2 = 0 ORDER BY last DESC`,
-    query_params: { kind },
+            WHERE kind = {kind:String} GROUP BY id HAVING v.2 = 0 ORDER BY last DESC LIMIT {limit:UInt32}`,
+    query_params: { kind, limit },
     format: 'JSONEachRow',
   });
   const rows = await result.json<{ id: string; v: [string, number]; last: string }>();

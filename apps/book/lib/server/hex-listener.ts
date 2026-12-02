@@ -26,8 +26,16 @@ async function bring(id: string): Promise<{ endMs: number; hasSummary: boolean }
   return { endMs: Date.parse(meeting.endedAt), hasSummary: meeting.summary !== undefined };
 }
 
-/** Handles one meeting id, once; looks again later when its summary was not written yet. */
-export async function handle(id: string): Promise<void> {
+let tail: Promise<unknown> = Promise.resolve();
+
+/** Handles one meeting id, once, after every one before it: a live event and catching up never race on the cursor. */
+export function handle(id: string): Promise<void> {
+  const turn = tail.then(() => handling(id));
+  tail = turn.catch(() => undefined);
+  return turn;
+}
+
+async function handling(id: string): Promise<void> {
   const now = await cursor();
   if (now.ids.includes(id)) return;
   const { endMs, hasSummary } = await bring(id);
@@ -37,8 +45,8 @@ export async function handle(id: string): Promise<void> {
 
 /** Every finished meeting since the cursor that was not handled yet, oldest first. */
 export async function catchUp(): Promise<void> {
-  const { meetings } = await meetingsSince((await cursor()).endMs);
-  for (const m of meetings.filter(isFinished).reverse()) await handle(m.id);
+  const meetings = await meetingsSince((await cursor()).endMs);
+  for (const m of meetings.filter(isFinished).reverse()) await handle(m.id).catch((e) => log(`${m.id}: ${String(e)}`));
 }
 
 /** Reads Hex's event stream until it closes; resolves when it does. */
@@ -56,7 +64,12 @@ async function subscribe(api: { url: string; token: string }): Promise<void> {
     pending = lines.pop() ?? '';
     for (const line of lines) {
       if (!line.startsWith('data:')) continue;
-      const event = JSON.parse(line.slice(5)) as { type?: string; id?: string };
+      let event: { type?: string; id?: string };
+      try {
+        event = JSON.parse(line.slice(5));
+      } catch {
+        continue; // one bad line is skipped, not a reason to drop the connection
+      }
       if (event.type === 'meeting.finished' && event.id) await handle(event.id).catch((e) => log(`${event.id}: ${String(e)}`));
     }
   }

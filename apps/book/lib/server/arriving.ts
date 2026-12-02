@@ -24,13 +24,17 @@ export async function sortingView() {
     /** The sorting agent has not run for a day: a meeting has waited for it that long. */
     stale: oldest !== undefined && Date.now() - Date.parse(oldest.at) > DAY_MS,
     rules: (await all<Rule>('rule')).map((r) => ({ ...r.body, sentence: sentenceOf(r.body) })),
-    placed: (await all<Placement>('placement')).slice(0, 20),
+    placed: await all<Placement>('placement', 20),
     unfinished: (await all<Move>('move')).filter((m) => !m.body.done),
   };
 }
 
-/** How many meetings wait on the editor: for a choice, or for a sorting agent that has stopped. */
+/** How many meetings wait on the editor: for a choice, or for a sorting agent that has stopped. Read on every page,
+ * so it reads only what waits and the moves, never the placements or rules. */
 export async function sortingCount(): Promise<number> {
-  const view = await sortingView();
-  return view.forYou.length + view.unfinished.length + (view.stale ? view.forAgent.length : 0);
+  const waiting = await all<Waiting>('arrival');
+  const forAgent = waiting.filter((w) => !forEditor(w.body));
+  const stale = forAgent.length > 0 && Date.now() - Date.parse(forAgent.at(-1)!.at) > DAY_MS;
+  const unfinished = (await all<Move>('move')).filter((m) => !m.body.done).length;
+  return waiting.length - forAgent.length + unfinished + (stale ? forAgent.length : 0);
 }

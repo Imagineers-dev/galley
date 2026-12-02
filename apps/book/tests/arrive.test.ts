@@ -61,9 +61,23 @@ describe('a meeting arriving', () => {
     expect(await arriving.file('hex:m3', 'shop', 'editor', 'You chose it.')).toMatchObject({ book: 'shop', by: 'editor' });
   });
 
-  it('left unsure keeps the agent\'s guesses for the editor', async () => {
+  it('left unsure keeps the agent\'s guesses for the editor, even when sent again', async () => {
     await arriving.arrive(meeting('m4'));
     await arriving.unsure('hex:m4', [{ book: 'shop', why: 'mentions prices' }]);
+    await arriving.arrive(meeting('m4', { summary: 'Written later.' }));
     expect((await sorting.one<{ guesses: unknown[] }>('arrival', 'hex:m4'))?.body.guesses).toHaveLength(1);
+  });
+
+  it('is filed once when the agent and the editor file it at the same moment', async () => {
+    await arriving.arrive(meeting('m5'));
+    const both = await Promise.allSettled([arriving.file('hex:m5', 'shop', 'agent', 'a'), arriving.file('hex:m5', 'studio', 'editor', 'b')]);
+    expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect([...(await meetingsIn('shop')), ...(await meetingsIn('studio'))].filter((id) => id === 'meeting:hex:m5')).toHaveLength(1);
+  });
+
+  it('kept in a book before sorting existed goes back to that book', async () => {
+    const { keepMeeting } = await import('../lib/meetings');
+    await keepMeeting('studio', 'repo', meeting('old'));
+    expect(await arriving.arrive(meeting('old'))).toMatchObject({ book: 'studio', by: 'resent' });
   });
 });

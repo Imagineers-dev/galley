@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ICON_TONES, ICON_WEIGHTS } from '../book/icons';
 import { isBookName } from '../routes';
 import { reasonsOf } from '../server/errors';
-import { type Caller, mayRead } from '../server/keys';
+import { type Caller, mayRead, mayWrite } from '../server/keys';
 import { Refused } from '../write';
 
 export type Extra = { authInfo?: { clientId?: string; extra?: { books?: string[]; mayStart?: boolean; sorts?: boolean } } };
@@ -22,8 +22,7 @@ export const notYourBook = (book: string) => new Refused([`Your key is not for t
 
 /** The agent writing to `book`, as the book records it; refused when its key does not cover that book. */
 export function as(extra: Extra, book: string): string {
-  const books = extra.authInfo?.extra?.books ?? [];
-  if (!books.includes(book)) throw notYourBook(book);
+  if (!mayWrite(callerIn(extra), book)) throw notYourBook(book);
   return `agent:${extra.authInfo?.clientId ?? 'unknown'}`;
 }
 

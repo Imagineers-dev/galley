@@ -2,7 +2,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describe, expect, it } from 'vitest';
 import { readingOnlyTheirBooks } from '../lib/mcp/reading';
-import { type Caller, mayRead, roleOf } from '../lib/server/keys';
+import { type Caller, mayRead, mayWrite, roleOf } from '../lib/server/keys';
 
 type Handler = (args: unknown, extra: unknown) => unknown;
 
@@ -27,6 +27,7 @@ describe('which books a key reads', () => {
   it('is none for a sorter or a recorder', () => {
     expect(roleOf(key([], { sorts: true }))).toBe('sorter');
     expect(mayRead(key([], { sorts: true }), 'b')).toBe(false);
+    expect(mayWrite(key(['b'], { sorts: true }), 'b')).toBe(false);
     expect(roleOf(key([], { who: 'source:hex' }))).toBe('source');
     expect(mayRead(key([], { who: 'source:hex' }), 'b')).toBe(false);
   });

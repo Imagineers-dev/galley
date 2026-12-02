@@ -3,18 +3,14 @@
 // `book`, because a sorting key reads no book (lib/mcp/reading.ts).
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { outlineOf } from '../book/outline';
+import { outlinesOf } from '../book/outline';
 import { type Rule, sentenceOf } from '../book/sorting-rules';
 import { roleOf } from '../server/keys';
-import { type Placement, type Waiting, file, unsure, wordsOf } from '../sorting/arrive';
+import { type Placement, type Waiting, file, unsure } from '../sorting/arrive';
 import { all } from '../store/sorting';
-import { books } from '../store/records';
+import { books, outlineRecords } from '../store/records';
 import { Refused } from '../write';
-import { load } from './add';
 import { type Extra, callerIn, run } from './run';
-
-/** About 2,000 words of a meeting's opening: enough to know what it was about. */
-const OPENING_CHARACTERS = 12_000;
 
 const sorterOnly = (extra: Extra) => {
   if (roleOf(callerIn(extra)) !== 'sorter') throw new Refused(['Only a sorting key sorts meetings (pnpm key issue agent:<name> --sorts).']);
@@ -22,10 +18,7 @@ const sorterOnly = (extra: Extra) => {
 
 async function waitingForAgent() {
   const waiting = (await all<Waiting>('arrival')).filter((a) => !a.body.guesses && !a.body.conflict);
-  return Promise.all(waiting.map(async ({ id, body }) => {
-    const opening = (await wordsOf(body)).map((t) => `${t.who}: ${t.text}`).join('\n').slice(0, OPENING_CHARACTERS);
-    return { meeting: id, title: body.title, people: body.people ?? [], summary: body.summary ?? null, chapters: body.chapters.map((c) => c.title), opening };
-  }));
+  return waiting.map(({ id, body }) => ({ meeting: id, title: body.title, people: body.people ?? [], summary: body.summary ?? null, chapters: body.chapters.map((c) => c.title), opening: body.opening }));
 }
 
 export function registerSortingTools(server: McpServer) {
@@ -34,9 +27,9 @@ export function registerSortingTools(server: McpServer) {
     inputSchema: {},
   }, (_args, extra) => run(async () => {
     sorterOnly(extra);
-    const outlines = await Promise.all((await books()).map(async (b) => outlineOf(b.book, await load(b.book))));
+    const outlines = outlinesOf(await outlineRecords());
     const rules = (await all<Rule>('rule')).map((r) => sentenceOf(r.body));
-    const placements = (await all<Placement>('placement')).slice(0, 50).map((p) => ({ title: p.body.title, book: p.body.book, by: p.body.by, why: p.body.why }));
+    const placements = (await all<Placement>('placement', 50)).map((p) => ({ title: p.body.title, book: p.body.book, by: p.body.by, why: p.body.why }));
     return { waiting: await waitingForAgent(), books: outlines, rules, placements };
   }));
 

@@ -59,6 +59,27 @@ export async function latestAt(book: string): Promise<string | null> {
   return row && Number(row.n) > 0 ? toIso(row.at) : null;
 }
 
+/** The book that holds a meeting, live (not moved away or withdrawn), or null: for meetings kept before sorting. */
+export async function bookHolding(id: string): Promise<string | null> {
+  const result = await client.query({
+    query: `SELECT book FROM records WHERE kind = 'meeting' AND id = {id:String} GROUP BY book
+            HAVING JSONHas(argMax(body, at), 'withdrawn') = 0 LIMIT 1`,
+    query_params: { id },
+    format: 'JSONEachRow',
+  });
+  return (await result.json<{ book: string }>())[0]?.book ?? null;
+}
+
+/** The latest project and feature records of every book: what an outline is made of, without reading books whole. */
+export async function outlineRecords(): Promise<{ book: string; id: string; kind: string; body: Record<string, unknown> }[]> {
+  const result = await client.query({
+    query: `SELECT book, id, argMax(tuple(kind, body), at) AS v FROM records WHERE kind IN ('project', 'feature')
+            GROUP BY book, id ORDER BY book, id`,
+    format: 'JSONEachRow',
+  });
+  return (await result.json<{ book: string; id: string; v: [string, string] }>()).map((r) => ({ book: r.book, id: r.id, kind: r.v[0], body: JSON.parse(r.v[1]) }));
+}
+
 /** Every book, with its title, from the books' own project records. */
 export async function books(): Promise<{ book: string; title: string }[]> {
   const result = await client.query({

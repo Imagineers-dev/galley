@@ -22,7 +22,8 @@ export async function callerOf(token: string | undefined | null): Promise<Caller
   return key && !key.revoked ? { who: key.who, books: key.books, mayStart: key.mayStart, sorts: key.sorts } : null;
 }
 
-export const mayWrite = (caller: Caller, book: string) => caller.books.includes(book);
+/** Only a writer writes, and only the books its key names. */
+export const mayWrite = (caller: Caller, book: string) => roleOf(caller) === 'writer' && caller.books.includes(book);
 
 /** A writer reads the books it may write; a reader reads every book; a sorter and a source read no book. */
 export function mayRead(caller: Caller, book: string): boolean {

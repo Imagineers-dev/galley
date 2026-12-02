@@ -44,6 +44,7 @@ describe('moving a meeting', () => {
   it('is safe to run again, and refuses to move a meeting that is no longer there', async () => {
     expect(await mover.moveMeeting('studio', 'shop', id)).toMatchObject({ done: true });
     await expect(mover.moveMeeting('studio', 'imagined', id)).rejects.toThrow(/not a meeting in studio/);
+    expect((await sorting.all<{ done: boolean }>('move')).filter((m) => !m.body.done)).toEqual([]);
   });
 
   it('teaches a resend to go where the editor moved it', async () => {

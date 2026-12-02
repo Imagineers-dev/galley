@@ -48,9 +48,21 @@ async function hexJson<T>(args: string[]): Promise<T> {
   return JSON.parse(stdout) as T;
 }
 
-/** Meetings that overlap the time since `sinceMs`, newest first, at most 200. */
-export const meetingsSince = (sinceMs: number) =>
-  hexJson<{ meetings: HexMeeting[]; truncated: boolean }>(['meetings', 'list', '--since', String(sinceMs), '--limit', '200', '--json']);
+type Page = { meetings: HexMeeting[]; truncated: boolean };
+
+/** Every meeting that overlaps the time since `sinceMs`, newest first: Hex answers 200 at a time, so older pages are
+ * read until none is left. */
+export async function meetingsSince(sinceMs: number): Promise<HexMeeting[]> {
+  const found: HexMeeting[] = [];
+  for (let until: number | undefined, page = 0; page < 50; page++) {
+    const args = ['meetings', 'list', '--since', String(sinceMs), ...(until ? ['--until', String(until)] : []), '--limit', '200', '--json'];
+    const { meetings, truncated } = await hexJson<Page>(args);
+    found.push(...meetings.filter((m) => !found.some((f) => f.id === m.id)));
+    if (!truncated || !meetings.length) break;
+    until = Math.min(...meetings.map((m) => m.timestamp_ms));
+  }
+  return found;
+}
 
 /** One meeting, whole. An id that is not Hex's shape is never passed to the program. */
 export function meetingOf(id: string): Promise<HexShow> {

@@ -6,6 +6,7 @@ import { MAX_WRITTEN_BYTES, withdrawAsset } from './attach';
 import type { Meeting } from './book/meeting-types';
 import { keepMeetingText } from './meetings';
 import { keyOf } from './sorting/arrive';
+import { serially } from './sorting/queue';
 import { readRange } from './store/files';
 import { readCurrent } from './store/records';
 import { keep, one } from './store/sorting';
@@ -26,17 +27,19 @@ async function held(book: string, meeting: string): Promise<{ body: Meeting; tex
   return bytes ? { body, text: bytes.toString('utf8') } : null;
 }
 
-/** Moves a meeting, or finishes a move that stopped part way. */
-export async function moveMeeting(from: string, to: string, meeting: string): Promise<Move> {
+/** Moves a meeting, or finishes a move that stopped part way; one sorting change at a time. */
+export const moveMeeting = (from: string, to: string, meeting: string) => serially(() => moving(from, to, meeting));
+
+async function moving(from: string, to: string, meeting: string): Promise<Move> {
   if (from === to) throw new Refused(['The meeting is already in that book.']);
   const id = moveId(from, meeting);
   const begun = (await one<Move>('move', id))?.body;
   if (begun?.done && begun.to === to) return begun;
-  const move: Move = { meeting, from, to, done: false };
-  await keep('move', id, move);
   const old = await held(from, meeting);
   // A meeting already withdrawn here is only still "here" when this very move stopped part way.
   if (!old || (old.body.withdrawn && begun?.to !== to)) throw new Refused([`"${meeting}" is not a meeting in ${from}.`]);
+  const move: Move = { meeting, from, to, done: false };
+  await keep('move', id, move);
   const { transcript: _, withdrawn: _w, ...rest } = old.body;
   if (!old.body.withdrawn) await keepMeetingText(to, 'editor', rest, old.text);
   const reason = `Moved to ${to}.`;
