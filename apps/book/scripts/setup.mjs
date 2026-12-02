@@ -82,7 +82,7 @@ const migrated = spawnSync(process.execPath, ['--env-file-if-exists=.env.local',
 if (migrated.status !== 0) stop(['The migrations did not apply; the lines above say why.']);
 
 // 5. Meetings from Hex: asked, never assumed.
-spawnSync(process.execPath, ['--env-file-if-exists=.env.local', '--import', './scripts/ts-resolve.mjs', 'scripts/setup-hex.ts'], { cwd: app, stdio: 'inherit' });
+spawnSync(process.execPath, ['--env-file-if-exists=.env.local', '--import', './scripts/ts-resolve.mjs', 'scripts/setup-hex.ts', '--remembering'], { cwd: app, stdio: 'inherit' });
 
 const site = process.env.BOOK_URL ?? 'http://127.0.0.1:3300';
 // Something may answer there that is not Galley (another app on the same port): only Galley's own page counts.

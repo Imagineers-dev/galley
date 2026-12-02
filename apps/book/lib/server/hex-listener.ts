@@ -6,7 +6,7 @@
 import { fromHex, isFinished } from '../book/hex-meeting';
 import { arrive } from '../sorting/arrive';
 import { keep, one } from '../store/sorting';
-import { hexApi, meetingOf, meetingsSince } from './hex';
+import { hexApi, hexProgram, meetingOf, meetingsSince } from './hex';
 
 type Cursor = { endMs: number; ids: string[] };
 const CURSOR = 'hex';
@@ -50,9 +50,10 @@ export async function catchUp(): Promise<void> {
 }
 
 /** Reads Hex's event stream until it closes; resolves when it does. */
-async function subscribe(api: { url: string; token: string }): Promise<void> {
+async function subscribe(api: { url: string; token: string }, connected: () => void): Promise<void> {
   const response = await fetch(`${api.url}/meetings/events`, { headers: { Authorization: `Bearer ${api.token}`, Accept: 'text/event-stream' } });
   if (!response.ok || !response.body) throw new Error(`Hex answered ${response.status}`);
+  connected();
   log('listening for finished meetings');
   void catchUp().catch((e) => log(`catching up: ${String(e)}`));
   const reader = response.body.getReader();
@@ -75,6 +76,11 @@ async function subscribe(api: { url: string; token: string }): Promise<void> {
   }
 }
 
+/** Where listening stands on this computer, for the Sorting page to say. */
+export type HexState = 'listening' | 'not-running' | 'not-installed' | 'off';
+let state: HexState = 'off';
+export const hexState = (): HexState => state;
+
 let started = false;
 
 /** Starts listening, once per server. Waits 5 seconds after Hex goes away, doubling to 5 minutes. */
@@ -83,14 +89,16 @@ export function listen(): void {
   started = true;
   const loop = async (wait: number): Promise<void> => {
     const api = hexApi();
+    state = !hexProgram() ? 'not-installed' : api ? state : 'not-running';
     try {
       if (api) {
-        await subscribe(api);
+        await subscribe(api, () => (state = 'listening'));
         wait = 5_000;
       }
     } catch (error) {
       if (api) log(`not connected: ${String(error)}`);
     }
+    if (state === 'listening') state = 'not-running';
     setTimeout(() => void loop(Math.min(wait * 2, 300_000)), wait).unref();
   };
   void loop(5_000);
