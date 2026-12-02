@@ -72,7 +72,8 @@ export function refusals(now: Current, record: Proposed): string[] {
     out.push('Only the editor approves, signed in on the website. No agent can record an approval.');
   }
   const answers = record.kind === 'approval' || record.kind === 'reply' || record.kind === 'mark' || record.kind === 'tick' || record.kind === 'promise-approval'
-    || record.kind === 'asset' || record.kind === 'agenda'; // the editor attaches files and plans their days, like an agent
+    || record.kind === 'asset' || record.kind === 'agenda' // the editor attaches files and plans their days, like an agent
+    || record.kind === 'meeting'; // and moves meetings between books
   if (record.kind === 'work' && record.by === 'editor') out.push(...editorStepRefusals(now, record));
   else if (!answers && record.by === 'editor') out.push('The editor answers papers and messages; agents write the book.');
   if ((record.kind === 'reply' || record.kind === 'mark') && record.by !== 'editor') out.push('Only the person a message is for answers or files it, signed in on the website.');

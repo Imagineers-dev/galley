@@ -26,17 +26,29 @@ export const transcriptText = (m: Arriving) =>
 
 export async function keepMeeting(book: string, by: string, m: Arriving): Promise<BookRecord> {
   const { turns: _, ...meeting } = m;
+  return keepMeetingText(book, by, meeting, transcriptText(m));
+}
+
+/** The meeting without its words, as its record holds it. */
+export type MeetingOnly = Omit<Arriving, 'turns'>;
+
+/** Keeps a meeting whose transcript is already written out: arriving, or moved from another book. */
+export async function keepMeetingText(book: string, by: string, meeting: MeetingOnly, text: string): Promise<BookRecord> {
   // The meeting's shape is checked before its transcript is kept, so a meeting the book refuses leaves nothing behind.
   const shape = meetingBodies.meeting.safeParse({ ...meeting, transcript: 'checked-after' });
   if (!shape.success) throw new Refused(shape.error.issues.map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message)));
-  const text = transcriptText(m);
   if (new TextEncoder().encode(text).length > MAX_WRITTEN_BYTES) throw new Refused(["A meeting's transcript is at most 1 MB, about six hours of talk."]);
-  const slug = transcriptSlug(m.source, m.sourceId);
-  const held = (await readCurrent(book)).some((r) => r.id === ids.asset(slug));
+  const now = await readCurrent(book);
+  const held = now.find((r) => r.id === meetingId(meeting.source, meeting.sourceId))?.body.transcript as string | undefined;
+  // A transcript withdrawn when its meeting moved away stays withdrawn; a meeting moved back gets a new one.
+  const live = held && !now.find((r) => r.id === held)?.body.withdrawn ? held : undefined;
+  const base = transcriptSlug(meeting.source, meeting.sourceId);
+  const slug = [base, ...Array.from({ length: 20 }, (_, n) => `${base}-${n + 2}`)].find((s) => !now.some((r) => r.id === ids.asset(s)));
+  if (!live && !slug) throw new Refused(['This meeting has moved too many times.']);
   const transcript = await writeDocument(book, by, {
-    ...(held ? { asset: ids.asset(slug) } : { slug, place: { section: MEETINGS, folder: '' } }),
-    title: m.title, format: 'markdown', text,
+    ...(live ? { asset: live } : { slug, place: { section: MEETINGS, folder: '' } }),
+    title: meeting.title, format: 'markdown', text,
     icon: { name: 'microphone', weight: 'regular', tone: 'teal' },
   });
-  return write(book, { id: meetingId(m.source, m.sourceId), kind: 'meeting', by, replaces: null, body: { ...meeting, transcript: transcript.id } });
+  return write(book, { id: meetingId(meeting.source, meeting.sourceId), kind: 'meeting', by, replaces: null, body: { ...meeting, transcript: transcript.id } });
 }
