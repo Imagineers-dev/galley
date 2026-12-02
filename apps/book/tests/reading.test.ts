@@ -2,7 +2,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describe, expect, it } from 'vitest';
 import { readingOnlyTheirBooks } from '../lib/mcp/reading';
-import { mayRead } from '../lib/server/keys';
+import { type Caller, mayRead, roleOf } from '../lib/server/keys';
 
 type Handler = (args: unknown, extra: unknown) => unknown;
 
@@ -16,11 +16,19 @@ function fakeServer() {
 const keyFor = (...books: string[]) => ({ authInfo: { clientId: 'test', extra: { books, mayStart: false } } });
 const text = (answer: unknown) => (answer as { content: { text: string }[] }).content[0].text;
 
+const key = (books: string[], more: Partial<Caller> = {}): Caller => ({ who: 'agent:x', books, mayStart: false, ...more });
+
 describe('which books a key reads', () => {
-  it('is the books it names, or every book when it names none', () => {
-    expect(mayRead({ books: ['a'] }, 'a')).toBe(true);
-    expect(mayRead({ books: ['a'] }, 'b')).toBe(false);
-    expect(mayRead({ books: [] }, 'b')).toBe(true);
+  it('is the books a writer names, or every book for a reader', () => {
+    expect(mayRead(key(['a']), 'a')).toBe(true);
+    expect(mayRead(key(['a']), 'b')).toBe(false);
+    expect(mayRead(key([]), 'b')).toBe(true);
+  });
+  it('is none for a sorter or a recorder', () => {
+    expect(roleOf(key([], { sorts: true }))).toBe('sorter');
+    expect(mayRead(key([], { sorts: true }), 'b')).toBe(false);
+    expect(roleOf(key([], { who: 'source:hex' }))).toBe('source');
+    expect(mayRead(key([], { who: 'source:hex' }), 'b')).toBe(false);
   });
 });
 
@@ -38,6 +46,10 @@ describe('every tool', () => {
   });
   it('runs for a book the key names', async () => {
     expect(await call('book_read', { book: 'mine', id: 'project' }, keyFor('mine'))).toBe('the record');
+  });
+  it('refuses every book to a sorting key', async () => {
+    const sorter = { authInfo: { clientId: 'sorter', extra: { books: [], mayStart: false, sorts: true } } };
+    expect(text(await call('book_read', { book: 'mine', id: 'project' }, sorter))).toContain('not for the "mine" book');
   });
   it('runs for any book with a read-only key', async () => {
     expect(await call('book_read', { book: 'other', id: 'project' }, keyFor())).toBe('the record');

@@ -45,7 +45,7 @@ const authed = withMcpAuth(
     const caller = await callerOf(token);
     if (!caller?.who.startsWith('agent:')) return undefined;
     const clientId = caller.who.slice('agent:'.length);
-    return { token: token as string, clientId, scopes: ['book:write'], extra: { books: caller.books, mayStart: caller.mayStart } };
+    return { token: token as string, clientId, scopes: ['book:write'], extra: { books: caller.books, mayStart: caller.mayStart, sorts: !!caller.sorts } };
   },
   { required: true },
 );
