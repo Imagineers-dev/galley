@@ -62,6 +62,11 @@ describe('a meeting', () => {
     expect((await records.readCurrent('shop')).length).toBe(before);
   });
 
+  it('refuses a transcript over 1 MB in words about meetings', async () => {
+    const turns = Array.from({ length: 60 }, (_, i) => ({ at: i, who: 'You', text: 'x'.repeat(19_000) }));
+    await expect(meetings.keepMeeting('shop', 'repo', { ...call, sourceId: 'long', turns })).rejects.toThrow(/six hours of talk/);
+  });
+
   it('refuses a chapter past its end, and an end before its start, leaving nothing behind', async () => {
     const before = (await records.readCurrent('shop')).length;
     await expect(meetings.keepMeeting('shop', 'repo', { ...call, sourceId: 'late', chapters: [{ title: 'After', at: 99_999 }] })).rejects.toThrow(/inside the meeting/);

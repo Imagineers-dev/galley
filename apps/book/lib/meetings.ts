@@ -1,7 +1,7 @@
 // Keeping a meeting in the book, the one way for every recorder: the transcript is written as a document in the
 // Meetings section (lib/attach.ts keeps its bytes outside the queue, with the book's size limits), then the meeting
 // record points to it. Sending the same meeting again writes a new version of both, never a second meeting.
-import { writeDocument } from './attach';
+import { MAX_WRITTEN_BYTES, writeDocument } from './attach';
 import { MEETINGS, type Meeting, type MeetingSource, meetingId, transcriptSlug } from './book/meeting-types';
 import { type BookRecord, ids } from './book/types';
 import { meetingBodies } from './rules/bodies-meetings';
@@ -29,11 +29,13 @@ export async function keepMeeting(book: string, by: string, m: Arriving): Promis
   // The meeting's shape is checked before its transcript is kept, so a meeting the book refuses leaves nothing behind.
   const shape = meetingBodies.meeting.safeParse({ ...meeting, transcript: 'checked-after' });
   if (!shape.success) throw new Refused(shape.error.issues.map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message)));
+  const text = transcriptText(m);
+  if (new TextEncoder().encode(text).length > MAX_WRITTEN_BYTES) throw new Refused(["A meeting's transcript is at most 1 MB, about six hours of talk."]);
   const slug = transcriptSlug(m.source, m.sourceId);
   const held = (await readCurrent(book)).some((r) => r.id === ids.asset(slug));
   const transcript = await writeDocument(book, by, {
     ...(held ? { asset: ids.asset(slug) } : { slug, place: { section: MEETINGS, folder: '' } }),
-    title: m.title, format: 'markdown', text: transcriptText(m),
+    title: m.title, format: 'markdown', text,
     icon: { name: 'microphone', weight: 'regular', tone: 'teal' },
   });
   return write(book, { id: meetingId(m.source, m.sourceId), kind: 'meeting', by, replaces: null, body: { ...meeting, transcript: transcript.id } });
