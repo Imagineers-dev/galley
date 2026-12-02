@@ -3,6 +3,7 @@
 //   pnpm key issue repo:<name> --books <book>[,<book>]       writes ~/.config/galley/<name>.token (0600)
 //   pnpm key issue agent:<name> --books <book>[,…] [--start]  writes ~/.config/galley/agents/<name>.token (0600)
 //   pnpm key issue agent:<name> --read-only                    a key that reads every book and writes none
+//   pnpm key issue source:<name> --books <book>[,…]            a recorder (Hex): ~/.config/galley/sources/<name>.token
 //   pnpm key revoke <who>          pnpm key list          pnpm key sign-out-everywhere
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,24 +18,25 @@ const fail = (message: string): never => {
   console.error(message);
   process.exit(2);
 };
-const valid = (name: string | undefined): name is string => !!name && /^(repo|agent):[a-z0-9][a-z0-9-]*$/.test(name);
+const valid = (name: string | undefined): name is string => !!name && /^(repo|agent|source):[a-z0-9][a-z0-9-]*$/.test(name);
 
 if (command === 'issue') {
-  if (!valid(who)) fail('Name the key: repo:<name> or agent:<name>.');
+  if (!valid(who)) fail('Name the key: repo:<name>, agent:<name> or source:<name>.');
   if (!books().length && !rest.includes('--read-only')) fail('Name the books it may write (--books <book>[,<book>]), or say --read-only.');
   const replaced = await revokeKeys(who); // one live key per caller: the one it replaces stops working
   const token = await issueKey(who, books(), rest.includes('--start'));
   const may = books().length ? `may write ${books().join(', ')}` : 'reads every book and writes none';
-  // A repository's key is <repo>.token; an agent's lives in agents/<name>.token, so the two can never share a file.
+  // A repository's key is <repo>.token; an agent's lives in agents/<name>.token and a recorder's in
+  // sources/<name>.token, so no two kinds can ever share a file.
   const root = galleyHome();
-  const dir = who.startsWith('agent:') ? join(root, 'agents') : root;
+  const dir = who.startsWith('agent:') ? join(root, 'agents') : who.startsWith('source:') ? join(root, 'sources') : root;
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = join(dir, `${who.slice(who.indexOf(':') + 1)}.token`);
   writeFileSync(file, `${token}\n`, { mode: 0o600 });
   chmodSync(file, 0o600);
   console.log(`${who} ${may}. Its key is in ${file}.${replaced ? ` The key it replaces (${replaced}) is revoked.` : ''}`);
 } else if (command === 'revoke') {
-  if (!valid(who)) fail('Name the key to revoke: repo:<name> or agent:<name>.');
+  if (!valid(who)) fail('Name the key to revoke: repo:<name>, agent:<name> or source:<name>.');
   console.log(`Revoked ${await revokeKeys(who)} key(s) of ${who}.`);
 } else if (command === 'list') {
   for (const key of await listKeys()) console.log(`${key.revoked ? 'revoked' : 'live   '}  ${key.who}  ${key.books.join(', ')}${key.mayStart ? '  (may start a book)' : ''}`);

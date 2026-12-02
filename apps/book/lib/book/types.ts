@@ -55,7 +55,9 @@ export type Kind =
   | 'asset'
   | 'section'
   // The editor's plan for a day (types in ./agenda-types)
-  | 'agenda';
+  | 'agenda'
+  // A recorded meeting (types in ./meeting-types)
+  | 'meeting';
 
 export type BookRecord = {
   book: string;
@@ -67,8 +69,8 @@ export type BookRecord = {
   body: Record<string, unknown>;
 };
 
-/** How a piece of work began: the editor's words, an earlier piece of work, or something that happened. */
-export type Origin = { words: string; saidOn: string } | { work: string } | { event: string };
+/** How work began: the editor's words, earlier work, an event, or a meeting (and the second in it). */
+export type Origin = { words: string; saidOn: string } | { work: string } | { event: string } | { meeting: string; at?: number };
 
 export type WorkState = 'done' | 'now' | 'next';
 export type Served = 'yes' | 'partly' | 'no';

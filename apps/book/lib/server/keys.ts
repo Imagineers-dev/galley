@@ -1,5 +1,6 @@
 // Who is calling, for the routes and tools that take a key instead of the editor's sign-in. A key belongs to a
-// repository ("repo:<name>") or an agent ("agent:<name>"), names the books it may write, and may start a book.
+// repository ("repo:<name>"), an agent ("agent:<name>") or a recorder ("source:<name>"), names the books it may
+// write, and may start a book.
 import { type KeyRow, allKeys, appendKey, keyOf } from '../store/keys';
 import { hashOf, newToken } from './secrets';
 

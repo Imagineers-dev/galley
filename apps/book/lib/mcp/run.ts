@@ -62,6 +62,7 @@ export const origin = z
     z.object({ words: z.string(), saidOn: day }).describe("The editor's words, quoted, and the day"),
     z.object({ work: z.string() }).describe('An earlier piece of work, by id'),
     z.object({ event: z.string() }).describe('Something that happened, by event id'),
+    z.object({ meeting: z.string(), at: z.number().int().min(0).optional() }).describe('A meeting, by id, and the second in it where it was said'),
   ])
   .describe('How this work began. Required.');
 export const verdict = z
