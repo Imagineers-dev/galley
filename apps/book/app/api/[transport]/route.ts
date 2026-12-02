@@ -14,6 +14,7 @@ import { registerPromiseTools } from '../../../lib/mcp/promise-tools';
 import { registerTestTools } from '../../../lib/mcp/test-tools';
 import { registerSectionTools } from '../../../lib/mcp/section-tools';
 import { registerShapeTools } from '../../../lib/mcp/shape-tools';
+import { registerSortingTools } from '../../../lib/mcp/sorting-tools';
 import { registerWriteTools } from '../../../lib/mcp/write-tools';
 import { callerOf } from '../../../lib/server/keys';
 import { GALLEY_VERSION } from '../../../lib/server/version';
@@ -33,6 +34,7 @@ const handler = createMcpHandler((mcp) => {
   registerSectionTools(server);
   registerIconTools(server);
   registerAgendaTools(server);
+  registerSortingTools(server);
 }, { serverInfo: { name: 'galley', version: GALLEY_VERSION }, instructions: INSTRUCTIONS }, {
   basePath: '/api',
   maxDuration: 60,
