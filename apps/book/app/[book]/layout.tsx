@@ -6,6 +6,7 @@ import { navCookie, openEntries } from '../../lib/book/nav-open';
 import { featureTree } from '../../lib/book/views';
 import { loadBook } from '../../lib/load';
 import type { ReactNode } from 'react';
+import { sortingCount } from '../../lib/server/arriving';
 import { bookFrameOf } from '../../lib/server/book-frame';
 import { today } from '../../lib/server/clock';
 import { AppShell } from '../ui/shell/app-shell';
@@ -24,6 +25,6 @@ export default async function BookLayout({ params, children }: { params: Promise
   // At first, the first chapter with entries is open; after that, what the reader left open.
   const first = featureTree(frame.now).find((n) => n.children.length > 0 || assetsOn(frame.now, n.id).length > 0)?.id;
   const open = openEntries((await cookies()).get(navCookie(book))?.value, first);
-  const sidebar = <Sidebar book={book} now={frame.now} books={frame.books} waiting={frame.waiting} disagreements={frame.stand.disagreements.length} open={open} toDo={openOn(frame.now, asOf ?? today()).length} />;
+  const sidebar = <Sidebar book={book} now={frame.now} books={frame.books} waiting={frame.waiting} disagreements={frame.stand.disagreements.length} open={open} toDo={openOn(frame.now, asOf ?? today()).length} sorting={await sortingCount()} />;
   return <AppShell sidebar={sidebar}><LiveRefresh book={book} past={!!asOf} />{children}</AppShell>;
 }

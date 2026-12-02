@@ -7,21 +7,18 @@ import type { Current } from '../book/views';
 import type { Asset } from '../book/asset-types';
 import type { Section } from '../book/sections';
 import { assetRefusals, sectionRefusals } from './bodies-assets';
-import { agendaRefusals } from './bodies-agenda';
 import { bodies } from './bodies';
-import { governingRefusals } from './check-governing';
 import { reviewRefusals, runRefusals, testRefusals } from './check-testing';
 import { askRefusals, markRefusals, replyRefusals } from './check-inbox';
-import { promiseRefusals } from './check-promises';
-import { switchedRefusals } from './check-switched';
-import { doneNeedsProof, oversightRefusals } from './check-oversight';
+import { areaRefusals } from './check-areas';
+import { doneNeedsProof } from './check-oversight';
 import { orderRefusals, withdrawRefusals } from './check-shape';
 import { doneNeedsNoProof, editorStepRefusals, kindRefusals, pointerRefusals, tickRefusals } from './check-study';
 
 export type Proposed = Omit<BookRecord, 'at' | 'book'>;
 
 /** What a repository may write. A `beyond` from one must be a reviewer's (check-governing), a `run` the runner's (check-promises). */
-const REPOSITORY_KINDS: string[] = ['commit', 'history', 'checkout', 'receipt', 'watch', 'beyond', 'run', 'asset'];
+const REPOSITORY_KINDS: string[] = ['commit', 'history', 'checkout', 'receipt', 'watch', 'beyond', 'run', 'asset', 'meeting'];
 
 /** Each kind owns its ids: "project" for the book's one project record, "<kind>:…" for everything else. */
 export const idFits = (kind: string, id: string) => (kind === 'project' ? id === 'project' : id.startsWith(`${kind}:`) && id.length > kind.length + 1);
@@ -75,11 +72,12 @@ export function refusals(now: Current, record: Proposed): string[] {
     out.push('Only the editor approves, signed in on the website. No agent can record an approval.');
   }
   const answers = record.kind === 'approval' || record.kind === 'reply' || record.kind === 'mark' || record.kind === 'tick' || record.kind === 'promise-approval'
-    || record.kind === 'asset' || record.kind === 'agenda'; // the editor attaches files and plans their days, like an agent
+    || record.kind === 'asset' || record.kind === 'agenda' // the editor attaches files and plans their days, like an agent
+    || record.kind === 'meeting'; // and moves meetings between books
   if (record.kind === 'work' && record.by === 'editor') out.push(...editorStepRefusals(now, record));
   else if (!answers && record.by === 'editor') out.push('The editor answers papers and messages; agents write the book.');
   if ((record.kind === 'reply' || record.kind === 'mark') && record.by !== 'editor') out.push('Only the person a message is for answers or files it, signed in on the website.');
-  if (record.by === 'repo' && !REPOSITORY_KINDS.includes(record.kind)) out.push('A repository records its commits, history, checkout, test runs, review receipts, watches, attached files and a reviewer\'s "goes beyond" only.');
+  if (record.by === 'repo' && !REPOSITORY_KINDS.includes(record.kind)) out.push('A repository records its commits, history, checkout, test runs, review receipts, watches, attached files, meetings and a reviewer\'s "goes beyond" only.');
 
   const mustBe = (id: unknown, kind: string, what: string) => {
     const found = now.get(String(id));
@@ -188,11 +186,7 @@ export function refusals(now: Current, record: Proposed): string[] {
       break;
     }
   }
-  out.push(...governingRefusals(now, record, body));
-  out.push(...promiseRefusals(now, record, body));
-  out.push(...switchedRefusals(now, record, body));
-  out.push(...oversightRefusals(now, record.kind, record.id, body));
-  out.push(...agendaRefusals(now, record.kind, record.id, body));
+  out.push(...areaRefusals(now, record, body));
   const replaced = record.replaces ? now.get(record.replaces) : undefined;
   if (record.replaces && !replaced) out.push(`"${record.replaces}" cannot be replaced: no such record.`);
   if (replaced && !mayReplace(record.kind, replaced.kind)) out.push(`A ${record.kind} cannot replace a ${replaced.kind}.`);

@@ -1,6 +1,6 @@
 {
   "name": "@galley/book",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "galley:setup": "node scripts/setup.mjs",
-    "galley:adopt": "node --env-file-if-exists=.env.local --import ./scripts/ts-resolve.mjs scripts/adopt.ts"
+    "galley:adopt": "node --env-file-if-exists=.env.local --import ./scripts/ts-resolve.mjs scripts/adopt.ts",
+    "galley:hex": "node --env-file-if-exists=.env.local --import ./scripts/ts-resolve.mjs scripts/setup-hex.ts"
   },
   "dependencies": {
     "@clickhouse/client": "1.25.0",

@@ -1,7 +1,7 @@
-// The gate for the routes a repository on this machine calls (/api/commits, checkouts, history, pickup, works).
-// A call must come to the loopback address, not from another site in a browser, carry JSON when it writes, and
-// bring its repository's key for the book it names (a call without one is refused). A key lives in
-// ~/.config/galley/<repo>.token.
+// The gate for the routes a repository on this machine calls (/api/commits, checkouts, history, pickup, works), and
+// the one a recorder calls (/api/meetings). A call must come to the loopback address, not from another site in a
+// browser, carry JSON when it writes, and bring its key for the book it names (a call without one is refused). A key
+// lives in ~/.config/galley/<name>.token.
 import { NextResponse } from 'next/server';
 import { Refused } from '../write';
 import { reasonsOf } from './errors';
@@ -13,8 +13,11 @@ export type Gated = { caller: Caller };
 
 export const refuse = (status: number, ...reasons: string[]) => NextResponse.json({ refused: reasons }, { status });
 
+/** Who may call a route: repositories ("repo:<name>"), or a recorder such as Hex ("source:<name>"). */
+type CallerKind = 'repo' | 'source';
+
 /** Checks where a call comes from and whose key it carries. Returns the caller, or the refusal to send. */
-export async function gate(request: Request): Promise<Gated | Response> {
+export async function gate(request: Request, kind: CallerKind = 'repo'): Promise<Gated | Response> {
   const host = request.headers.get('host') ?? '';
   if (!LOOPBACK.has(host.replace(/:\d+$/, ''))) return refuse(403, 'The book answers repositories on this machine only.');
   const site = request.headers.get('sec-fetch-site');
@@ -25,10 +28,10 @@ export async function gate(request: Request): Promise<Gated | Response> {
     return refuse(415, 'Send JSON (Content-Type: application/json).');
   }
   const auth = request.headers.get('authorization') ?? '';
-  if (!auth) return refuse(401, 'Bring this repository\'s key (Authorization: Bearer <key>): pnpm key issue repo:<name> --books <book> in Galley.');
+  if (!auth) return refuse(401, `Bring your key (Authorization: Bearer <key>): pnpm key issue ${kind}:<name> --books <book> in Galley.`);
   const caller = auth.startsWith('Bearer ') ? await callerOf(auth.slice(7).trim()) : null;
   if (!caller) return refuse(401, 'That key is not one the book knows, or it was revoked.');
-  if (!caller.who.startsWith('repo:')) return refuse(403, 'These routes are for repositories; agents use the book\'s tools.');
+  if (!caller.who.startsWith(`${kind}:`)) return refuse(403, kind === 'repo' ? 'These routes are for repositories; agents use the book\'s tools.' : 'This route is for a recorder\'s key (source:<name>).');
   return { caller };
 }
 

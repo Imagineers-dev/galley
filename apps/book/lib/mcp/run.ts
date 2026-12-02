@@ -4,16 +4,30 @@ import { z } from 'zod';
 import { ICON_TONES, ICON_WEIGHTS } from '../book/icons';
 import { isBookName } from '../routes';
 import { reasonsOf } from '../server/errors';
+import { type Caller, mayRead, mayWrite } from '../server/keys';
 import { Refused } from '../write';
 
-export type Extra = { authInfo?: { clientId?: string; extra?: { books?: string[]; mayStart?: boolean } } };
+export type Extra = { authInfo?: { clientId?: string; extra?: { books?: string[]; mayStart?: boolean; sorts?: boolean } } };
+
+/** The caller behind a tool call, as the key named it. */
+export const callerIn = (extra: Extra): Caller => ({
+  who: `agent:${extra.authInfo?.clientId ?? 'unknown'}`,
+  books: extra.authInfo?.extra?.books ?? [],
+  mayStart: !!extra.authInfo?.extra?.mayStart,
+  sorts: !!extra.authInfo?.extra?.sorts,
+});
+
+/** The refusal for a book the caller's key does not cover. */
+export const notYourBook = (book: string) => new Refused([`Your key is not for the "${book}" book.`]);
 
 /** The agent writing to `book`, as the book records it; refused when its key does not cover that book. */
 export function as(extra: Extra, book: string): string {
-  const books = extra.authInfo?.extra?.books ?? [];
-  if (!books.includes(book)) throw new Refused([`Your key is not for the "${book}" book.`]);
+  if (!mayWrite(callerIn(extra), book)) throw notYourBook(book);
   return `agent:${extra.authInfo?.clientId ?? 'unknown'}`;
 }
+
+/** Whether the calling agent may read `book`: its key names it, or the key is read-only. */
+export const mayReadBook = (extra: Extra, book: string) => mayRead(callerIn(extra), book);
 
 /** The agent starting `book`: its key must allow starting books, and the name must follow the book-name rule. */
 export function starting(extra: Extra, book: string): string {
@@ -55,6 +69,7 @@ export const origin = z
     z.object({ words: z.string(), saidOn: day }).describe("The editor's words, quoted, and the day"),
     z.object({ work: z.string() }).describe('An earlier piece of work, by id'),
     z.object({ event: z.string() }).describe('Something that happened, by event id'),
+    z.object({ meeting: z.string(), at: z.number().int().min(0).optional() }).describe('A meeting, by id, and the second in it where it was said'),
   ])
   .describe('How this work began. Required.');
 export const verdict = z

@@ -8,18 +8,18 @@ import { type FeatureNode, featureTree, storyOf } from '../book/views';
 import { today } from '../server/clock';
 import { books, readHistory } from '../store/records';
 import { load } from './add';
-import { book, run } from './run';
+import { book, mayReadBook, run } from './run';
 
 export function registerReadTools(server: McpServer) {
   server.registerTool(
     'book_contents',
     {
-      description: "The book's features by name, the story of each (work and events), and what waits on the editor. Without a book, lists the books.",
+      description: "The book's features by name, the story of each (work and events), and what waits on the editor. Without a book, lists the books your key may read.",
       inputSchema: { book: book.optional() },
     },
-    ({ book: name }) =>
+    ({ book: name }, extra) =>
       run(async () => {
-        if (!name) return { books: (await books()).map((b) => b.book) };
+        if (!name) return { books: (await books()).map((b) => b.book).filter((b) => mayReadBook(extra, b)) };
         const now = await load(name);
         const outline = (node: FeatureNode): unknown => ({
           id: node.id,

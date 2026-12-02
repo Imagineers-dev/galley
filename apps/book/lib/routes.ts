@@ -37,6 +37,8 @@ export const href = {
   today: (book: string) => `/${book}/today`,
   inMotion: (book: string) => `/${book}/in-motion`,
   read: (book: string) => `/${book}/read`,
+  /** Sorting meetings into books: the same for every book, reached from any of them. */
+  sorting: (book: string) => `/${book}/sorting`,
   production: (book: string, section?: ProductionSection) => `/${book}/production${section ? `#${section}` : ''}`,
   agents: (book: string, tab?: AgentTab) => `/${book}/agents${tab && tab !== 'quality' ? `/${tab}` : ''}`,
   feature: (book: string, featureId: string) => `/${book}/f/${after(featureId)}`,

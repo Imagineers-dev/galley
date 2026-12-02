@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.9.0', change: 'Meetings: calls recorded in Hex arrive in Galley and are sorted into the book they were about, by the editor\'s rules, a sorting agent (book_guide topic "sorting", with a sorting key) or the editor. A meeting is a record with its transcript in the Meetings section; work may begin from one (origin: { meeting, at }). An agent key now reads only the books it names.' },
   { version: '0.8.0', change: 'Diagrams: draw architectures, flows and data models yourself in HTML and SVG (no Mermaid), following book_guide topic "diagrams", and attach them with book_attach diagram: true. The book shows each at the page\'s width, shaped by its viewBox.' },
   { version: '0.7.0', change: 'Icons are required: anything new the sidebar shows (a feature, a section, a written document, slides or a file) comes with an icon that fits it, passed as icon to book_add_feature, book_section, book_write or book_attach. Find one with book_find_icon.' },
   { version: '0.6.0', change: "The editor's day: the editor plans what they will work on each day, per book. book_pickup and book_today show today's plan; work on it, and when asked for something not on it, say so and ask whether to add it to today or plan it for another day (book_plan)." },

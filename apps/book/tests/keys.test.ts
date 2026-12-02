@@ -20,7 +20,7 @@ afterAll(async () => db.drop());
 describe('keys', () => {
   it('names its caller and books, keeps no token, and stops working once revoked', async () => {
     const token = await keys.issueKey('agent:claude', ['a', 'b'], false);
-    expect(await keys.callerOf(token)).toEqual({ who: 'agent:claude', books: ['a', 'b'], mayStart: false });
+    expect(await keys.callerOf(token)).toEqual({ who: 'agent:claude', books: ['a', 'b'], mayStart: false, sorts: false });
     expect(JSON.stringify(await keys.listKeys())).not.toContain(token);
     expect(await keys.callerOf('not-a-key')).toBeNull();
     expect(await keys.revokeKeys('agent:claude')).toBe(1);

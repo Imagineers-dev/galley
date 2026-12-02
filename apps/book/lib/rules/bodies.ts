@@ -5,6 +5,7 @@ import { ORDER_LISTS } from '../book/order';
 import { STUDY } from '../book/study-types';
 import { agendaBodies } from './bodies-agenda';
 import { assetBodies } from './bodies-assets';
+import { meetingBodies } from './bodies-meetings';
 import { governingBodies } from './bodies-governing';
 import { icon } from './bodies-icon';
 import { oversightBodies } from './bodies-oversight';
@@ -22,6 +23,7 @@ export const origin = z.union([
   z.object({ words: text, saidOn: day }).strict(),
   z.object({ work: text }).strict(),
   z.object({ event: text }).strict(),
+  z.object({ meeting: text, at: z.number().int().min(0).optional() }).strict(),
 ]);
 
 const diaryItem = z.union([text, z.object({ text, work: text.optional() }).strict()]);
@@ -167,4 +169,5 @@ export const bodies = {
   ...assetBodies,
   ...agendaBodies,
   ...studyBodies,
+  ...meetingBodies,
 } as const;

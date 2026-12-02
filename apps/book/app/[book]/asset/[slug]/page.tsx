@@ -15,6 +15,8 @@ import { AttachForm } from '../../../ui/asset/attach-form';
 import { WrittenPage } from '../../../ui/asset/written-page';
 import { AssetTags } from '../../../ui/asset/asset-tags';
 import { Frame } from '../../../ui/frame';
+import { MoveForm } from '../../../ui/sorting/move-form';
+import { books } from '../../../../lib/store/records';
 import { Section } from '../../../ui/parts/section';
 import { PageHead, Sheet } from '../../../ui/parts/sheet';
 import { Meta, TextLink } from '../../../ui/parts/text';
@@ -38,12 +40,15 @@ export default async function AssetPage({ params, searchParams }: { params: Prom
       { label: asset.title }];
   const here = href.asset(book, id);
   const query = await searchParams;
+  // A meeting's transcript: the meeting that points to it, which the editor may move to another book.
+  const meeting = [...now.values()].find((r) => r.kind === 'meeting' && r.body.transcript === id && !r.body.withdrawn);
   if (asset.written) {
     return (
       <Frame book={book} now={now} trail={trail}>
         <Sheet>
           <PageHead eyebrow={asset.feature ? titleOf(now, asset.feature) : section?.title ?? slugIn} title={<><BookIcon icon={asset.icon} place="page" />{asset.title}</>} lede={asset.about} />
           <WrittenPage book={book} now={now} record={record} section={asset.feature ? undefined : slugIn} editor={!asOf && (await isEditor())} refused={query.write} />
+          {meeting && !asOf && (await isEditor()) && <MoveForm book={book} meeting={meeting.id} books={await books()} />}
         </Sheet>
       </Frame>
     );
