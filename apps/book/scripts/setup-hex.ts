@@ -1,8 +1,10 @@
-// pnpm galley:hex, and the last step of pnpm galley:setup: asks whether to bring meetings from Hex into Galley, and if
-// so sets up what Galley can: finds Hex, offers to turn on its Meetings, and gives the sorting agent its key. Safe to
-// run again: it creates only what is missing. It never installs Hex or changes it without asking.
+// pnpm galley:hex, and a step of pnpm galley:setup and pnpm galley:restart: asks whether to bring meetings from Hex
+// into Galley on this computer, and if so sets up what Galley can: finds Hex, offers to turn on its Meetings, and gives
+// the sorting agent its key. Safe to run again: it creates only what is missing. It never installs Hex or changes it
+// without asking. A "no" is remembered on this computer, so setup and restart stop asking; pnpm galley:hex always asks.
+// --remembering (setup and restart) keeps to that "no".
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { galleyHome } from '../bin/galley-config.mjs';
@@ -17,9 +19,14 @@ const asking = process.stdin.isTTY && !yes;
 async function ask(question: string): Promise<boolean> {
   if (!asking) return yes;
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = (await rl.question(`${question} [y/N] `)).trim().toLowerCase();
+  // Ctrl-D or Ctrl-C at the question is "not now": nothing is set up, and nothing is remembered.
+  const answer = await rl.question(`${question} [y/N] `).catch(() => null);
   rl.close();
-  return answer === 'y' || answer === 'yes';
+  if (answer === null) {
+    console.log('\n• Not now. Run pnpm galley:hex whenever you want it.');
+    process.exit(0);
+  }
+  return ['y', 'yes'].includes(answer.trim().toLowerCase());
 }
 
 const INSTALL: Record<string, string> = {
@@ -29,10 +36,14 @@ const INSTALL: Record<string, string> = {
 };
 
 const keyFile = join(galleyHome(), 'agents', 'sorter.token');
+const declined = join(galleyHome(), 'meetings-declined');
+const install = () => console.log(`• Hex is not installed on this computer. Install it with ${INSTALL[process.platform] ?? 'the download at https://github.com/anomalyco/hex'},\n  open it once, then run pnpm galley:hex again.`);
 if (existsSync(keyFile)) {
-  say(true, 'Meetings from Hex are set up: the sorting agent has its key.');
+  if (hexProgram()) say(true, 'Meetings from Hex are set up: Hex is installed and the sorting agent has its key.');
+  else install();
   process.exit(0);
 }
+if (process.argv.includes('--remembering') && existsSync(declined)) process.exit(0);
 if (!asking && !yes) {
   console.log('• To bring meetings from Hex into Galley later: pnpm galley:hex');
   process.exit(0);
@@ -40,15 +51,17 @@ if (!asking && !yes) {
 console.log('\nHex records your calls and writes their transcripts on this computer. Galley can file each meeting into');
 console.log('the book it was about: by your rules, by a sorting agent, or by you.');
 if (!(await ask('Do you want to set up Hex for meetings?'))) {
-  console.log('• Skipped. Run pnpm galley:hex whenever you want it.');
+  mkdirSync(galleyHome(), { recursive: true, mode: 0o700 });
+  writeFileSync(declined, 'Meetings from Hex were declined on this computer; pnpm galley:hex asks again.\n');
+  console.log('• Skipped, and Galley will not ask again on this computer. Run pnpm galley:hex whenever you want it.');
   process.exit(0);
 }
+rmSync(declined, { force: true });
 
 // 1. Hex itself: Galley never installs it, only says how.
 const hex = hexProgram();
 if (!hex) {
-  console.log(`\n• Hex is not installed. Install it with ${INSTALL[process.platform] ?? 'the download at https://github.com/anomalyco/hex'},`);
-  console.log('  open it once, then run pnpm galley:hex again.');
+  install();
   process.exit(0);
 }
 say(true, `Found Hex at ${hex}.`);

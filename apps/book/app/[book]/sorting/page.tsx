@@ -12,6 +12,7 @@ import { Problem } from '../../ui/parts/notice';
 import { Section } from '../../ui/parts/section';
 import { PageHead, Sheet, Split } from '../../ui/parts/sheet';
 import { Meta } from '../../ui/parts/text';
+import { HexState } from '../../ui/sorting/hex-state';
 import { FinishMove } from '../../ui/sorting/move-form';
 import { Rules } from '../../ui/sorting/rules';
 import { ForAgent, ForYou } from '../../ui/sorting/waiting';
@@ -33,6 +34,7 @@ export default async function SortingPage({ params, searchParams }: { params: Pr
   const main = (
     <>
       {refused && <Problem>{refused}</Problem>}
+      <HexState />
       {!view.forYou.length && !view.forAgent.length && <Meta>Nothing waits to be sorted.</Meta>}
       <ForYou book={book} here={here} meetings={view.forYou} books={books} editor={editor} />
       <ForAgent book={book} here={here} meetings={view.forAgent} books={books} editor={editor} stale={view.stale} />

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// pnpm galley:restart: builds this checkout, stops the Galley already running on its port, and starts the new build there,
-// on macOS, Windows and Linux. It builds first, so a build that fails leaves the running Galley as it was, and it
-// stops only a server that answers as Galley: anything else on the port is left alone.
+// pnpm galley:restart, after pulling a new Galley: builds this checkout, applies new migrations, asks about anything new
+// to set up on this computer (meetings from Hex), stops the Galley already running on its port, and starts the new build
+// there, on macOS, Windows and Linux. It builds and migrates first, so a failure leaves the running Galley as it was,
+// and it stops only a server that answers as Galley: anything else on the port is left alone.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -35,10 +36,14 @@ function listeners() {
   }
 }
 
+const run = (args) => spawnSync('pnpm', args, { cwd: app, stdio: 'inherit', shell: process.platform === 'win32' }).status === 0;
+const node = (args) => spawnSync(process.execPath, ['--env-file-if-exists=.env.local', ...args], { cwd: app, stdio: 'inherit' }).status === 0;
+
 say('Building the new Galley…');
-if (spawnSync('pnpm', ['build'], { cwd: app, stdio: 'inherit', shell: process.platform === 'win32' }).status !== 0) {
-  stop('The build failed, so the running Galley was left as it was.');
-}
+if (!run(['build'])) stop('The build failed, so the running Galley was left as it was.');
+say('Applying new migrations…');
+if (!node(['scripts/migrate.ts'])) stop('The migrations did not apply, so the running Galley was left as it was.');
+node(['--import', './scripts/ts-resolve.mjs', 'scripts/setup-hex.ts', '--remembering']);
 
 const before = await answering();
 if (before === 'other') stop(`Something other than Galley answers at ${site}. Stop it, or run Galley on another port with PORT=.`);
