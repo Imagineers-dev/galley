@@ -14,6 +14,7 @@ import { deliversProduct } from '../../../lib/book/study';
 import { type Current, type Entry, type FeatureNode, featureTree, readingList } from '../../../lib/book/views';
 import { wordsOf } from '../../../lib/book/vocabulary';
 import { href } from '../../../lib/routes';
+import type { SortingCount } from '../../../lib/server/arriving';
 import { Label } from '../parts/section';
 import { type BookEntry, BookSwitcher } from './book-switcher';
 import { BookIcon } from '../book-icon';
@@ -31,8 +32,8 @@ function waitingFeatures(now: Current): Set<string> {
   return new Set(readingList(now).filter((r) => r.state.status === 'waiting').map((r) => r.feature.id));
 }
 
-export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, sorting = 0 }: {
-  book: string; now: Current; books: BookEntry[]; waiting: number; disagreements: number; open: Set<string>; toDo: number; sorting?: number;
+export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, sorting = { forYou: 0, forAgent: 0 } }: {
+  book: string; now: Current; books: BookEntry[]; waiting: number; disagreements: number; open: Set<string>; toDo: number; sorting?: SortingCount;
 }) {
   const words = wordsOf(now);
   const waits = waitingFeatures(now);
@@ -101,7 +102,7 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
       {deliversProduct(now) && (
         <section className={`${styles.section} ${styles.quiet}`} aria-label="Keeping watch">
           <div className={styles.heading}><Label as="h2" tone="canvas" gap="none">Keeping watch</Label></div>
-          <NavItem to={href.sorting(book)}><NavLabel>Sorting meetings</NavLabel><Count n={sorting} tone="waiting" label="Meetings waiting for you to choose their book" /></NavItem>
+          <NavItem to={href.sorting(book)}><NavLabel>Sorting meetings</NavLabel><Count n={sorting.forAgent} label="Meetings that arrived and will be sorted in a few minutes" /><Count n={sorting.forYou} tone="waiting" label="Meetings waiting for you to choose their book" /></NavItem>
           <NavItem to={href.production(book)}>Production</NavItem>
           <NavItem to={href.agents(book)} match="within">The agents</NavItem>
         </section>

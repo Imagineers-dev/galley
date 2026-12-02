@@ -29,12 +29,14 @@ export async function sortingView() {
   };
 }
 
-/** How many meetings wait on the editor: for a choice, or for a sorting agent that has stopped. Read on every page,
- * so it reads only what waits and the moves, never the placements or rules. */
-export async function sortingCount(): Promise<number> {
+/** What the sidebar counts: meetings waiting on the editor (for a choice, or for a sorting agent that has stopped),
+ * and meetings the sorting agent will file soon. Read on every page, so it reads only what waits and the moves. */
+export type SortingCount = { forYou: number; forAgent: number };
+
+export async function sortingCount(): Promise<SortingCount> {
   const waiting = await all<Waiting>('arrival');
   const forAgent = waiting.filter((w) => !forEditor(w.body));
   const stale = forAgent.length > 0 && Date.now() - Date.parse(forAgent.at(-1)!.at) > DAY_MS;
   const unfinished = (await all<Move>('move')).filter((m) => !m.body.done).length;
-  return waiting.length - forAgent.length + unfinished + (stale ? forAgent.length : 0);
+  return { forYou: waiting.length - forAgent.length + unfinished + (stale ? forAgent.length : 0), forAgent: stale ? 0 : forAgent.length };
 }
