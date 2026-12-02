@@ -90,4 +90,5 @@ const page = await fetch(site, { signal: AbortSignal.timeout(3000) }).then((r) =
 if (/<title>Galley<\/title>/.test(page)) console.log(`\n✓ Galley is running at ${site}.`);
 else if (page) console.log(`\nSomething other than Galley answers at ${site}. Stop it, or run Galley on another port and set BOOK_URL.`);
 else console.log(`\nGalley is ready. Start it with pnpm dev (or pnpm build && pnpm start), then open ${site}.`);
+console.log('After pulling a new Galley: pnpm galley:restart builds it and swaps it for the one running.');
 console.log('To connect a repository and its agents: pnpm galley:adopt <path to the repository> --book <name>');
