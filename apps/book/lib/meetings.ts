@@ -20,9 +20,32 @@ const clock = (seconds: number) => {
   return h ? `${h}:${m}:${s}` : `${m}:${s}`;
 };
 
-/** The transcript as a page of the book: a heading, then each turn with its time and speaker. */
-export const transcriptText = (m: Arriving) =>
-  [`# ${m.title}`, '', ...m.turns.map((t) => `**${clock(t.at)} · ${t.who.replace(/[^\p{L}\p{N} .'-]/gu, '').trim() || 'Someone'}** ${t.text.replace(/\s+/g, ' ').trim()}`)].join('\n\n');
+const speaker = (who: string) => who.replace(/[^\p{L}\p{N} .'-]/gu, '').trim() || 'Someone';
+const words = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The transcript as a page of the book, laid out as Hex writes it: each turn is one speaker's words until someone else
+ * speaks, under their name and the time it began; a chapter is a heading where it begins. A recorder that hears speech
+ * in short pieces still reads as whole turns.
+ */
+export function transcriptText(m: Arriving): string {
+  const chapters = [...m.chapters].sort((a, b) => a.at - b.at);
+  const out = [`# ${m.title}`];
+  let next = 0;
+  let turn: { who: string; at: number; text: string[] } | null = null;
+  const close = () => turn && out.push(`**${turn.who}** · ${clock(turn.at)}\n${turn.text.join(' ')}`);
+  for (const t of m.turns) {
+    let heading = false;
+    while (next < chapters.length && chapters[next].at <= t.at) {
+      if (!heading) close(), (turn = null), (heading = true);
+      out.push(`## ${words(chapters[next++].title)}`);
+    }
+    if (turn && turn.who === speaker(t.who)) turn.text.push(words(t.text));
+    else close(), (turn = { who: speaker(t.who), at: t.at, text: [words(t.text)] });
+  }
+  close();
+  return out.join('\n\n');
+}
 
 export async function keepMeeting(book: string, by: string, m: Arriving): Promise<BookRecord> {
   const { turns: _, ...meeting } = m;

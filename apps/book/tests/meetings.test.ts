@@ -87,3 +87,20 @@ describe('a meeting', () => {
     await expect(writer.write('shop', { id: 'meeting:hex:x', kind: 'meeting', by: 'editor', replaces: null, body: {} })).rejects.toThrow();
   });
 });
+
+describe('a transcript', () => {
+  it('reads as whole turns, as Hex writes them, with chapters as headings', async () => {
+    const { transcriptText } = await import('../lib/meetings');
+    const text = transcriptText({
+      ...call, title: 'Sample', chapters: [{ title: 'Opening', at: 0 }, { title: 'Next steps', at: 10 }],
+      turns: [
+        { at: 2, who: 'You', text: 'Hi, this is a sample meeting regarding' }, { at: 4, who: 'You', text: 'how' },
+        { at: 6, who: 'Asha', text: 'Galley?' }, { at: 7, who: 'You', text: 'uses hex' }, { at: 10, who: 'You', text: 'Let us see.' },
+      ],
+    });
+    expect(text).toBe([
+      '# Sample', '## Opening', '**You** · 00:02\nHi, this is a sample meeting regarding how', '**Asha** · 00:06\nGalley?',
+      '**You** · 00:07\nuses hex', '## Next steps', '**You** · 00:10\nLet us see.',
+    ].join('\n\n'));
+  });
+});
