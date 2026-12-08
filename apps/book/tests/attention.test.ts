@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { attentionOf } from '../lib/book/attention';
+import { attentionOf, workWaiting } from '../lib/book/attention';
 import { pickup } from '../lib/book/pickup';
 import type { BookRecord } from '../lib/book/types';
 import { ids } from '../lib/book/types';
@@ -75,5 +75,16 @@ describe('attention', () => {
       return /\bwaitingOn\(|\bmessagesOf\(|\.filter\([^;\n]*folder === 'inbox'/.test(text);
     });
     expect(counting.map((f) => f.slice(root.length + 1))).toEqual([]);
+  });
+
+  it('names the pieces of work that wait: each one asked about, and each piece answering to a feature paper that waits', () => {
+    expect([...workWaiting(now, attention)]).toEqual([work]);
+    const other = ids.work('tasks', 'other');
+    const feature = [
+      rec({ id: other, kind: 'work', by: agent, body: { feature: 'feature:tasks', title: 'Other', slug: 'other', on: '2026-11-18', state: 'now', summary: 's', origin: { words: 'w', saidOn: '2026-11-18' } } }),
+      rec({ id: ids.featurePaper('feature:tasks', 'intent', 'editor'), kind: 'paper', by: agent, body: { feature: 'feature:tasks', kind: 'intent', for: 'editor', text: 'why' } }),
+    ];
+    const withFeature = current([...records, ...feature]);
+    expect([...workWaiting(withFeature, attentionOf('b', withFeature, 'editor', '2026-11-19'))].sort()).toEqual([other, work].sort());
   });
 });

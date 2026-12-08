@@ -10,4 +10,3 @@
 .partTitle { font: 500 var(--ui-title)/1.4 var(--face-ui); }
 .standing { margin: 6px 0 0; font: 400 var(--read-note)/1.55 var(--face-read); color: var(--ink-2); }
 .standingSmall { margin: 6px 0 0; font: 400 var(--ui-title)/1.55 var(--face-read); color: var(--ink-2); }
-.count { margin: var(--space-2) 0 0; font: 400 var(--ui-small)/1.5 var(--face-ui); color: var(--ink-3); }

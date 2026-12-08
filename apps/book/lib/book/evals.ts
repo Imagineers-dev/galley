@@ -1,13 +1,9 @@
 // How good the agents are: each skill's eval runs over time, and drift when the latest falls below its usual level.
 import type { EvalRun } from './oversight-types';
+import { median } from './numbers';
 import { type Current, type Entry, entries } from './views';
 
 export type SkillView = { skill: string; runs: Entry<EvalRun>[]; latest: Entry<EvalRun>; usual: number | null; drift: boolean };
-
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-};
 
 /** Drift: the latest score is more than half a point under the median of the five runs before it. */
 export function skills(now: Current): SkillView[] {

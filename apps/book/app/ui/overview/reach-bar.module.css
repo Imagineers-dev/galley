@@ -1,0 +1,8 @@
+/* A feature's reach: a thin bar of done, under way and not started, each as long as its share, with the words under it. */
+.reach { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; }
+.bar { display: flex; gap: 2px; height: var(--bar-step); }
+.done, .underway, .next { flex: var(--share) 1 0; border-radius: var(--radius-mark); }
+.done { background: var(--done); }
+.underway { background: var(--underway); }
+.next { background: var(--line-strong); }
+.words { font: 400 var(--ui-small)/1.5 var(--face-ui); color: var(--ink-3); }

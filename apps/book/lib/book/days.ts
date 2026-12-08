@@ -16,6 +16,13 @@ export function addDays(day: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Whole days from one day to a later one; none when the second is not later. */
+export const daysBetween = (from: string, to: string) =>
+  Math.max(0, Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000));
+
+/** The Monday of the week a day falls in: the book's weeks start on Monday. */
+export const weekOf = (day: string) => addDays(day, -weekdayOf(day));
+
 /** Minutes the book's zone is ahead of UTC at an instant. */
 function offsetMinutes(at: Date): number {
   const p = Object.fromEntries(

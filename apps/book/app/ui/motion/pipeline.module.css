@@ -1,0 +1,11 @@
+/* The pipeline's strip: one cell per stage with how many pieces sit there; a stage holding none is quiet. Pile-ups
+   show by their number, not by colour; only what waits on the editor is cobalt. Where nine cells do not fit, the strip
+   wraps onto a second row rather than cut a stage's name. */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--space-1); margin: 0 0 var(--space-5); padding: 0; list-style: none; }
+.cell, .queued, .quiet { display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-2) var(--space-2) var(--space-3); }
+.cell { border-top: var(--bar-step) solid var(--underway); }
+.queued { border-top: var(--bar-step) solid var(--line-strong); }
+.quiet { border-top: var(--bar-step) solid var(--line); color: var(--ink-3); }
+.name { font: 500 var(--ui-label)/1.4 var(--face-ui); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.number { font: 600 var(--ui-title)/1.3 var(--face-ui); font-variant-numeric: tabular-nums; }
+.waits { font: 500 var(--ui-meta)/1.3 var(--face-ui); color: var(--waiting); }
