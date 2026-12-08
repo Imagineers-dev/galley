@@ -24,6 +24,13 @@ const checkout = (over: object = {}) => ({
 const reported = (body: object) => rec({ id: 'checkout:sc', kind: 'checkout', by: 'repo', body: body as Record<string, unknown> });
 
 describe('pick up', () => {
+  it('leaves a piece of work a newer one replaced out of the work in motion, though it was left under way', () => {
+    const newer = ids.work('tasks', 'goal-again');
+    const again = { ...rec({ id: newer, kind: 'work', by: agent, body: { feature: 'feature:tasks', title: 'Goal', slug: 'goal-again', on: '2026-11-19', state: 'now', summary: 's', origin: { words: 'w', saidOn: '2026-11-19' } } }), replaces: work };
+    const p = pickup('b', current([...base, again]), 'editor', '2026-11-19');
+    expect(p.leftOff?.motion.map((m) => m.id)).toEqual([newer]);
+  });
+
   it('says the world is unknown until a repository reports, and names the diary’s next step first', () => {
     const p = pickup('b', current(base), 'editor', '2026-11-19');
     expect(p.leftOff?.next[0].text).toBe('Add scale cases');

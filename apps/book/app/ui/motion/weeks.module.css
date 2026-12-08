@@ -1,0 +1,12 @@
+/* The weeks: a quiet table with hairlines between rows. What began is grey (under way), what was finished green
+   (done); each bar is as long as its share of the busiest week. */
+.table { width: 100%; border-collapse: collapse; font: 400 var(--ui-body)/var(--ui-row) var(--face-ui); color: var(--ink); }
+.table th, .table td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.table thead th { font: 500 var(--ui-label)/1.4 var(--face-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.table tbody th { font-weight: 500; white-space: nowrap; }
+.cell { display: flex; align-items: center; gap: var(--space-2); }
+.track { display: block; flex: 1 1 auto; max-width: 160px; height: var(--bar-step); }
+.began, .finished { display: block; width: calc(var(--share) * 100%); height: 100%; border-radius: var(--radius-mark); }
+.began { background: var(--underway); }
+.finished { background: var(--done); }
+.number { font-variant-numeric: tabular-nums; }

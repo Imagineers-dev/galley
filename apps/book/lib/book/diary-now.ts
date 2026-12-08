@@ -4,7 +4,7 @@ import type { DayView, Line } from './diary';
 import { STATE_WORDS } from './format';
 import { isStudy, stepProgress } from './study';
 import type { Work } from './types';
-import { type Current, entries, titleOf } from './views';
+import { type Current, entries, replacedBy, titleOf } from './views';
 import { type Stage, workStages } from './work-stages';
 
 export type Motion = {
@@ -18,10 +18,12 @@ export type Motion = {
   next: string[];
 };
 
-/** Work in motion: everything under way, then what the latest day names as next. Each work once. */
+/** Work in motion: everything under way, then what the latest day names as next. Each work once; a piece that a newer
+    one replaced is not in motion, whatever state it was left in. */
 export function workInMotion(now: Current, latest: DayView | undefined): Motion[] {
   const study = isStudy(now);
-  const works = entries<Work>(now, 'work');
+  const replaced = replacedBy(now);
+  const works = entries<Work>(now, 'work').filter((w) => !replaced.has(w.id));
   const nextIds = new Set((latest?.next ?? []).map((l) => l.work?.id).filter(Boolean) as string[]);
   const chosen = [...works.filter((w) => w.body.state === 'now'), ...works.filter((w) => w.body.state === 'next' && nextIds.has(w.id))];
   return chosen.map((w) => ({

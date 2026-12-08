@@ -2,6 +2,7 @@
 // new record. "Current" means the latest version of each id, computed in ClickHouse, with when the id first appeared.
 import type { BookRecord } from '../book/types';
 import type { Latest } from '../book/views';
+import type { WorkState } from '../book/work-history';
 import { client, toClickhouseTime, toIso } from './client';
 
 type Row = Omit<BookRecord, 'body'> & { body: string };
@@ -36,6 +37,20 @@ export async function readHistory(book: string, id: string): Promise<BookRecord[
     format: 'JSONEachRow',
   });
   return (await result.json<Row>()).map(parse);
+}
+
+/** The state of every version of every piece of work in one book, oldest first, up to `asOf` when given: what the
+    days work began and was finished are read from. Only the state leaves the database, not the whole body. */
+export async function workStates(book: string, options: { asOf?: string } = {}): Promise<WorkState[]> {
+  const cut = options.asOf ? "AND at <= {asOf:DateTime64(3, 'UTC')}" : '';
+  const result = await client.query({
+    // The time is read out under another name, or ClickHouse would read \`at\` in the cut as the string.
+    query: `SELECT id, toString(at) AS written, JSONExtractString(body, 'state') AS state FROM records
+            WHERE book = {book:String} AND startsWith(id, 'work:') AND kind = 'work' ${cut} ORDER BY records.at`,
+    query_params: { book, ...(options.asOf ? { asOf: toClickhouseTime(options.asOf) } : {}) },
+    format: 'JSONEachRow',
+  });
+  return (await result.json<{ id: string; written: string; state: string }>()).map(({ id, written, state }) => ({ id, at: toIso(written), state }));
 }
 
 /** The days (YYYY-MM-DD in `timeZone`) on which one book has records, oldest first. */

@@ -3,6 +3,8 @@
 // number means the same thing everywhere. Pure: a book's current records in, attention out.
 import { type Message, messagesOf, waitingOn } from './inbox';
 import type { Needs, Person } from './inbox-types';
+import { workRelyingOn } from './governing';
+import type { Paper } from './types';
 import type { Current } from './views';
 
 /** The papers waiting for the person's approval, read as one list in reading order. */
@@ -39,4 +41,17 @@ export function attentionOf(book: string, now: Current, person: Person, day: str
   const byNeed = { decision: 0, approval: 0, try: 0, fyi: 0, wrong: wrong.length };
   for (const m of messages) if (m.folder === 'inbox' && m.needs !== 'wrong') byNeed[m.needs] += 1;
   return { messages, asks, readingList, wrong, snoozed, count: asks.length + (readingList ? 1 : 0), byNeed };
+}
+
+/**
+ * The pieces of work that wait on the person: each named by something that waits, and every unfinished piece that
+ * answers to a feature's paper waiting for approval.
+ */
+export function workWaiting(now: Current, attention: Attention): Set<string> {
+  const waiting = [...attention.asks, ...(attention.readingList?.papers ?? [])];
+  const featurePapers = waiting.map((m) => now.get(m.id)).filter((r) => r?.kind === 'paper' && r.body.feature !== undefined).map((r) => r?.body as Paper);
+  return new Set([
+    ...waiting.map((m) => m.from.work).filter((w): w is string => !!w),
+    ...featurePapers.flatMap((p) => workRelyingOn(now, p.feature as string, p.kind).map((w) => w.id)),
+  ]);
 }

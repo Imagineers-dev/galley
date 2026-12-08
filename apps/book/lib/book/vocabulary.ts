@@ -1,4 +1,5 @@
 // Every word that differs between a product book and a study book. Pages ask here and never test the kind for wording.
+import { STEP_WORDS } from './format';
 import { isStudy } from './study';
 import type { WorkState } from './types';
 import type { Current } from './views';
@@ -14,6 +15,8 @@ export type Words = {
   inMotion: string;
   /** How many pieces of work, counted. */
   pieces: (n: number) => string;
+  /** A piece of work's state, as a count says it ("2 not started"). */
+  states: Record<WorkState, string>;
   /** How many pieces of work a feature holds. */
   works: (n: number) => string;
   /** The count beside a feature's title. */
@@ -38,13 +41,13 @@ export type Words = {
   yearLine: (y: { commits: number; commitDays: number; began: string; recordedDays: number }) => string;
 };
 
-const count = (one: string, many: string) => (n: number) => `${n} ${n === 1 ? one : many}`;
+export const count = (one: string, many: string) => (n: number) => `${n} ${n === 1 ? one : many}`;
 
-const days = count('day', 'days');
+export const days = count('day', 'days');
 
 const PRODUCT: Words = {
   bookIs: 'Project', features: 'The product', featuresTitle: 'Features', inMotion: 'Work in motion', pieces: count('piece', 'pieces'),
-  works: count('piece of work', 'pieces of work'),
+  works: count('piece of work', 'pieces of work'), states: { done: 'done', now: 'under way', next: 'not started' },
   storyCount: (works, events) => `${count('piece of work', 'pieces of work')(works)} · ${count('event', 'events')(events)}`,
   featureIs: (parent) => (parent ? `Feature of ${parent}` : 'Feature'),
   story: 'Its story', noWork: 'No work here yet.', noneInProgress: 'No story has a step in progress.',
@@ -58,7 +61,7 @@ const PRODUCT: Words = {
 };
 const STUDY_WORDS: Words = {
   bookIs: 'Study', features: 'The journey', featuresTitle: 'The journey', inMotion: 'Steps in motion', pieces: count('step', 'steps'),
-  works: count('step', 'steps'),
+  works: count('step', 'steps'), states: STEP_WORDS,
   storyCount: (works) => count('step', 'steps')(works),
   featureIs: (parent) => (parent ? `Part of ${parent}` : 'Part of the journey'),
   story: 'Every step in this part', noWork: 'No steps here yet.', noneInProgress: 'Nothing is in progress yet.',
