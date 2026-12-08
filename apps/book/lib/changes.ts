@@ -16,6 +16,12 @@ function tell(book: string, at: string) {
   for (const listen of watch.listeners) listen(at);
 }
 
+/** Tells everyone listening to `book` that what its agents are doing changed: not a write, so the book's latest time
+    stays as it was, and the next write is still told. */
+export function stirred(book: string): void {
+  for (const listen of watches.get(book)?.listeners ?? []) listen(`working:${Date.now()}`);
+}
+
 /** Tells everyone listening to `book` that it changed, as of `at` (the time of its latest record). */
 export const changed = (book: string, at: string): void => tell(book, at);
 

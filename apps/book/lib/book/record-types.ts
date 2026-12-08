@@ -74,3 +74,11 @@ export type Receipt = {
 export type ReceiptDecision = { status: string; source: 'own' | 'feature' | 'none'; version: string | null };
 /** What the production watch last saw of a release. One record per release; the latest wins. */
 export type Watch = { release: string; result: 'pass' | 'fail' };
+
+/** One part of a piece of work, in the order its plan builds it: what it is, what you can try after it, and its state.
+    `tried` is required once it is done: what you can try now. */
+export type Part = { title: string; tryIt?: string; state: 'next' | 'now' | 'done'; tried?: string };
+/** A piece of work's parts, declared by an agent once its plan is approved; one record per piece, a new version as each
+    part moves. `against` is the version of the plan they were read from. */
+export type Parts = { work: string; parts: Part[]; against?: string };
+export const MAX_PARTS = 12;

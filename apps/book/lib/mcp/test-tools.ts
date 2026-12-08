@@ -4,6 +4,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { editorPaperOf } from '../book/governing';
 import { neighbourhood } from '../book/neighbourhood';
+import { partsOf } from '../book/parts';
 import { briefPapers, guardsOf, lineCoverage, reviewsOf, testsOf } from '../book/testing';
 import { REVIEW_QUESTIONS } from '../book/record-types';
 import { ids } from '../book/types';
@@ -17,7 +18,7 @@ const kind = z.enum(['intent', 'spec', 'plan']);
 
 export function registerTestTools(server: McpServer) {
   server.registerTool('book_brief', {
-    description: "Everything an agent builds a piece of work from, in one call: the editor's papers with numbered lines, the agents' papers and their coverage, tests and the lines they prove, guards, reviews, the review questions, and the neighbourhood.",
+    description: "Everything an agent builds a piece of work from, in one call: the editor's papers with numbered lines, the agents' papers and their coverage, tests and the lines they prove, guards, reviews, the review questions, the neighbourhood, and its parts (null until declared with book_parts).",
     inputSchema: { book, work: z.string() },
   }, ({ book: n, work }) =>
     run(async () => {
@@ -30,6 +31,7 @@ export function registerTestTools(server: McpServer) {
         reviews: reviewsOf(now, work).map((r) => ({ id: r.id, by: r.by, ...r.body })),
         reviewQuestions: REVIEW_QUESTIONS,
         neighbourhood: neighbourhood(now, work),
+        parts: partsOf(now, work),
       };
     }));
 

@@ -5,6 +5,7 @@ import { STATE_WORDS } from './format';
 import { isStudy, stepProgress } from './study';
 import type { Work } from './types';
 import { type Current, entries, replacedBy, titleOf } from './views';
+import { type WorkParts, partsOf } from './parts';
 import { type Stage, workStages } from './work-stages';
 
 export type Motion = {
@@ -13,6 +14,8 @@ export type Motion = {
   title: string;
   state: Work['state'];
   steps: Stage[];
+  /** How the work is broken into parts and where each stands; null until an agent declares them. */
+  parts: WorkParts | null;
   /** A study step's progress ("2 of 5 done") in place of a product's eight stages. */
   progress: string | null;
   next: string[];
@@ -32,6 +35,7 @@ export function workInMotion(now: Current, latest: DayView | undefined): Motion[
     title: w.body.title,
     state: w.body.state,
     steps: study ? [] : workStages(now, w),
+    parts: study ? null : partsOf(now, w.id),
     progress: study ? (stepProgress(now, w.id, w.body.pointers) ?? STATE_WORDS[w.body.state]) : null,
     next: (latest?.next ?? []).filter((l) => l.work?.id === w.id).map((l) => l.text),
   }));

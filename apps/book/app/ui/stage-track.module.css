@@ -1,5 +1,5 @@
-/* A piece of work's eight-stage track, on a card of work in motion and on a feature's rows of work. */
-.track { display: grid; padding: 0; list-style: none; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-1) 0; }
+/* A piece of work's track of its eight stages or its parts, on a card of work in motion and on a feature's rows of work. */
+.track { display: grid; padding: 0; list-style: none; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-1) 0; }
 .step { display: grid; gap: var(--space-1); min-width: 0; font: 500 var(--ui-label) var(--face-ui); }
 .barDone, .barCurrent, .barTodo { height: var(--bar-step); border-radius: var(--radius-mark); }
 .barDone { background: var(--done); }
@@ -9,5 +9,5 @@
 .stepDone { color: var(--done); }
 .stepCurrent { color: var(--ink); }
 .stepTodo { color: var(--ink-3); }
-/* On a phone the eight stages sit in two rows of four, so no stage's name breaks. */
+/* On a phone the steps sit in rows of four, so no stage's name breaks. */
 @media (max-width: 759px) { .track { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--space-2); } }

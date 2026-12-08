@@ -1,4 +1,4 @@
-// What sits beside a piece of work: its papers and where each stands, what it touches and connects to, the commits
+// What sits beside a piece of work: its parts, its papers and where each stands, what it touches and connects to, the commits
 // that named it, and its proof.
 import { workPapers } from '../../../lib/book/governing';
 import { LINK_WORDS, dayLong } from '../../../lib/book/format';
@@ -12,6 +12,7 @@ import { Section } from '../parts/section';
 import { TextLink } from '../parts/text';
 import { PaperCard, PaperCards } from '../paper-card';
 import { ProofList } from '../proof-list';
+import { WorkParts } from './work-parts';
 import styles from './work-side.module.css';
 
 function Papers({ book, now, id }: { book: string; now: Current; id: string }) {
@@ -33,6 +34,7 @@ export function WorkSide({ book, now, id }: { book: string; now: Current; id: st
   const proofs = proofsOf(now, id);
   return (
     <>
+      <WorkParts now={now} id={id} />
       <Section title="Papers"><Papers book={book} now={now} id={id} /></Section>
       {(touches.length > 0 || connects.length > 0) && (
         <Section title="Touches and connects to">

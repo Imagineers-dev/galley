@@ -8,6 +8,7 @@ import { registerInboxTools } from '../../../lib/mcp/inbox-tools';
 import { INSTRUCTIONS } from '../../../lib/mcp/method';
 import { registerOversightReadTools } from '../../../lib/mcp/oversight-read-tools';
 import { registerOversightTools } from '../../../lib/mcp/oversight-tools';
+import { registerPartTools } from '../../../lib/mcp/part-tools';
 import { registerReadTools } from '../../../lib/mcp/read-tools';
 import { readingOnlyTheirBooks } from '../../../lib/mcp/reading';
 import { registerPromiseTools } from '../../../lib/mcp/promise-tools';
@@ -35,6 +36,7 @@ const handler = createMcpHandler((mcp) => {
   registerIconTools(server);
   registerAgendaTools(server);
   registerSortingTools(server);
+  registerPartTools(server);
 }, { serverInfo: { name: 'galley', version: GALLEY_VERSION }, instructions: INSTRUCTIONS }, {
   basePath: '/api',
   maxDuration: 60,

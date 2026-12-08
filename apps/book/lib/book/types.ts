@@ -40,6 +40,8 @@ export type Kind =
   | 'mark'
   | 'order'
   | 'tick'
+  // How a piece of work is broken into parts, and where each stands (types in ./record-types)
+  | 'parts'
   // Keeping on top of the product (types in ./oversight-types)
   | 'release'
   | 'proof'

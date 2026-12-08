@@ -5,6 +5,7 @@ import type { Proposed } from './check';
 import { governingRefusals } from './check-governing';
 import { meetingRefusals } from './check-meetings';
 import { oversightRefusals } from './check-oversight';
+import { partsRefusals } from './check-parts';
 import { promiseRefusals } from './check-promises';
 import { switchedRefusals } from './check-switched';
 
@@ -15,4 +16,5 @@ export const areaRefusals = (now: Current, record: Proposed, body: Record<string
   ...oversightRefusals(now, record.kind, record.id, body),
   ...agendaRefusals(now, record.kind, record.id, body),
   ...meetingRefusals(now, record, body),
+  ...partsRefusals(now, record, body),
 ];
