@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.10.0', change: 'Parts and what you are doing now: once a piece\'s How it gets built is approved, declare its parts with book_parts. While you work, say which piece and part you are on, and what you are doing, with book_doing: when you start a part, whenever what you do changes, and at least every ten minutes. Mark each part done with book_part_done and what the editor can try. The editor watches this live on Work in motion.' },
   { version: '0.9.0', change: 'Meetings: calls recorded in Hex arrive in Galley and are sorted into the book they were about, by the editor\'s rules, a sorting agent (book_guide topic "sorting", with a sorting key) or the editor. A meeting is a record with its transcript in the Meetings section; work may begin from one (origin: { meeting, at }). An agent key now reads only the books it names.' },
   { version: '0.8.0', change: 'Diagrams: draw architectures, flows and data models yourself in HTML and SVG (no Mermaid), following book_guide topic "diagrams", and attach them with book_attach diagram: true. The book shows each at the page\'s width, shaped by its viewBox.' },
   { version: '0.7.0', change: 'Icons are required: anything new the sidebar shows (a feature, a section, a written document, slides or a file) comes with an icon that fits it, passed as icon to book_add_feature, book_section, book_write or book_attach. Find one with book_find_icon.' },
@@ -60,6 +61,16 @@ ahead. The plan is how they stay on course, so keep to it with them.
   findings, open questions). Read \`book_lessons\` for the areas you will touch, and \`book_explain\` for a part you
   do not know. Read what led to the feature (\`book_browse\`, \`book_read_asset\`): its research and any other section.
 - Check \`book_may\` before an action whose band you do not know: alone, reviewed, or editor.
+
+## While you work
+
+The editor follows the work live on Work in motion: which piece each agent is on, which part, and what it is doing.
+
+- Once a piece's How it gets built is approved, declare its parts with \`book_parts\`: a short title for each part
+  in the plan's order, and what the editor can try after it. A piece already under way with no parts gets them now.
+- Call \`book_doing\` with the piece, the part and one plain line of what you are doing: when you start a part,
+  whenever what you are doing changes, and at least every ten minutes while you work. Silence reads as stopped.
+- When a part is done, mark it with \`book_part_done\` and what the editor can try now, then start the next.
 
 ## How much of the method a change needs
 

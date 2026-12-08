@@ -9,6 +9,7 @@ import { meetingBodies } from './bodies-meetings';
 import { governingBodies } from './bodies-governing';
 import { icon } from './bodies-icon';
 import { oversightBodies } from './bodies-oversight';
+import { partsBodies } from './bodies-parts';
 import { askAbout, promiseBodies, promiseBreaks, replyBuild, runProof, testCommand } from './bodies-promises';
 import { haveItWhen, pointers, startedBy, studyBodies } from './bodies-study';
 
@@ -169,5 +170,6 @@ export const bodies = {
   ...assetBodies,
   ...agendaBodies,
   ...studyBodies,
+  ...partsBodies,
   ...meetingBodies,
 } as const;

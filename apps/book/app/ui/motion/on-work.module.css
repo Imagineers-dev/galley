@@ -1,0 +1,6 @@
+/* An agent on a piece: who and which part on the first line, what it is doing under it. */
+.on { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-row); background: var(--sunk); }
+.top, .line { font: 400 var(--ui-small)/1.5 var(--face-ui); }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); color: var(--ink-2); }
+.who { font-weight: 600; color: var(--ink); }
+.line { color: var(--ink); }

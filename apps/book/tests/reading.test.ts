@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describe, expect, it } from 'vitest';
 import { readingOnlyTheirBooks } from '../lib/mcp/reading';
 import { type Caller, mayRead, mayWrite, roleOf } from '../lib/server/keys';
+import { presenceIn } from '../lib/server/presence';
 
 type Handler = (args: unknown, extra: unknown) => unknown;
 
@@ -54,6 +55,12 @@ describe('every tool', () => {
   });
   it('runs for any book with a read-only key', async () => {
     expect(await call('book_read', { book: 'other', id: 'project' }, keyFor())).toBe('the record');
+  });
+  it('hears an agent at work in a book it may write, and never a read-only key or a refused call', async () => {
+    await call('book_read', { book: 'heard-here', id: 'project' }, { authInfo: { clientId: 'writer', extra: { books: ['heard-here'] } } });
+    await call('book_read', { book: 'heard-here', id: 'project' }, keyFor());
+    await call('book_read', { book: 'heard-here', id: 'project' }, { authInfo: { clientId: 'stranger', extra: { books: ['elsewhere'] } } });
+    expect(presenceIn('heard-here').map((p) => p.who)).toEqual(['agent:writer']);
   });
   it('runs a tool that names no book', async () => {
     expect(await call('book_guide', {}, keyFor('mine'))).toBe('the method');

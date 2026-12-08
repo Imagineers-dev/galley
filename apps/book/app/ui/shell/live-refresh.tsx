@@ -4,13 +4,16 @@
 // while you are typing in a field, while slides are presented full screen or while the tab is hidden (the page catches
 // up when you are done or come back); and never
 // on a past day, which does not change. A hidden tab lets go of its connection, so many tabs never starve the browser.
-import { useRouter } from 'next/navigation';
+// Work in motion also redraws when an agent says what it is doing; no other page does.
+import { usePathname, useRouter } from 'next/navigation';
+import { href } from '../../../lib/routes';
 import { useEffect } from 'react';
 
 const FLOOR_MS = 2000;
 
 export function LiveRefresh({ book, past }: { book: string; past: boolean }) {
   const router = useRouter();
+  const working = usePathname() === href.inMotion(book);
   useEffect(() => {
     if (past) return;
     let source: EventSource | null = null;
@@ -36,7 +39,7 @@ export function LiveRefresh({ book, past }: { book: string; past: boolean }) {
     const afterFocus = () => setTimeout(redraw, 0);
     const open = () => {
       source?.close();
-      source = new EventSource(`/api/changes/${book}`);
+      source = new EventSource(`/api/changes/${book}${working ? '?working=1' : ''}`);
       source.onmessage = (e) => {
         if (seen !== null && e.data && e.data !== seen) pending = true;
         seen = e.data || seen;
@@ -58,6 +61,6 @@ export function LiveRefresh({ book, past }: { book: string; past: boolean }) {
       document.removeEventListener('fullscreenchange', redraw);
       document.removeEventListener('focusout', afterFocus);
     };
-  }, [book, past, router]);
+  }, [book, past, router, working]);
   return null;
 }

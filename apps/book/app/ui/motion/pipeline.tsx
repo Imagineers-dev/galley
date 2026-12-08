@@ -1,6 +1,7 @@
 // The pipeline: how many pieces sit at each stage, in one strip, then the pieces themselves, stage by stage, the
 // longest there first. A piece that waits on the editor says so in words and in cobalt, the one colour for "your move".
 import type { Pipeline } from '../../../lib/book/pipeline';
+import type { OnWork } from '../../../lib/book/working';
 import { days } from '../../../lib/book/vocabulary';
 import { href } from '../../../lib/routes';
 import { Card } from '../parts/card';
@@ -13,7 +14,7 @@ import styles from './pipeline.module.css';
 
 const since = (n: number) => (n === 0 ? 'today' : days(n));
 
-export function PipelineSection({ book, p }: { book: string; p: Pipeline }) {
+export function PipelineSection({ book, p, on }: { book: string; p: Pipeline; on: Map<string, OnWork[]> }) {
   const notStarted = p.columns[0].pieces.length;
   const underWay = p.columns.slice(1).reduce((n, c) => n + c.pieces.length, 0);
   // What is under way comes first, stage by stage; what has not started follows.
@@ -41,7 +42,7 @@ export function PipelineSection({ book, p }: { book: string; p: Pipeline }) {
             <Label as="h3">{c.name} · {c.pieces.length}</Label>
             {c.pieces.map((x) => (
               <Item key={x.id} note={x.feature}
-                side={<>{x.waits && <StatusPill status="waiting" small>waits on you</StatusPill>} {since(x.days)}</>}>
+                side={<>{on.get(x.id)?.map((o) => <StatusPill key={o.who} status="underway" small>{o.who} on it</StatusPill>)} {x.waits && <StatusPill status="waiting" small>waits on you</StatusPill>} {since(x.days)}</>}>
                 <TextLink href={href.work(book, x.id)}>{x.title}</TextLink>
               </Item>
             ))}

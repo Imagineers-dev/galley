@@ -1,5 +1,7 @@
 // A book's pages listen here for changes (server-sent events): each event carries the time of the book's latest
-// record, sent when the page connects and whenever the book changes. A comment every 25 s keeps the line open.
+// record, sent when the page connects and whenever the book changes. A page that shows who is working (?working=1)
+// also hears "working:<ms>" when an agent says what it is doing; no other page redraws for that. A comment every
+// 25 s keeps the line open.
 import { onChange } from '../../../../lib/changes';
 import { isBookName } from '../../../../lib/routes';
 import { latestAt } from '../../../../lib/store/records';
@@ -25,7 +27,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ book
           stop();
         }
       };
-      const unlisten = onChange(book, (at) => send(`data: ${at}\n\n`));
+      const working = new URL(request.url).searchParams.get('working') === '1';
+      const unlisten = onChange(book, (at) => {
+        if (working || !at.startsWith('working:')) send(`data: ${at}\n\n`);
+      });
       const beat = setInterval(() => send(': still here\n\n'), 25_000);
       stop = () => {
         unlisten();

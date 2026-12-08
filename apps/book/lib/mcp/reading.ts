@@ -1,9 +1,12 @@
 // Which books an agent may read, checked once for every tool. The route hands the tools a server whose registerTool
 // wraps each handler: a call that names a book its key does not cover is refused before the tool runs. The other ways
 // to register (server.tool, prompts, resources) are closed, so nothing added later can go around the check. A
-// read-only key, which names no book, still reads every book.
+// read-only key, which names no book, still reads every book. A call from an agent that may write the book is also
+// how the book hears that the agent is at work (lib/server/presence.ts).
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { type Extra, mayReadBook, notYourBook, run } from './run';
+import { heard } from '../server/presence';
+import { mayWrite } from '../server/keys';
+import { type Extra, callerIn, mayReadBook, notYourBook, run } from './run';
 
 type Handler = (args: unknown, extra: Extra) => unknown;
 
@@ -26,7 +29,13 @@ export function readingOnlyTheirBooks(server: McpServer): McpServer {
     const handler = rest[rest.length - 1] as Handler;
     const check: Handler = (args, extra) => {
       const book = bookOf(args);
-      if (book === null || MAKES_A_BOOK.has(name) || mayReadBook(extra, book)) return handler(args, extra);
+      if (book === null || MAKES_A_BOOK.has(name)) return handler(args, extra);
+      if (mayReadBook(extra, book)) {
+        // An agent that may write the book is heard working in it; a read-only key reads every book and works in none.
+        const caller = callerIn(extra);
+        if (mayWrite(caller, book)) heard(book, caller.who);
+        return handler(args, extra);
+      }
       return run(async () => {
         throw notYourBook(book);
       });
