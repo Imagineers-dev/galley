@@ -2,21 +2,25 @@
    page is a rounded panel fixed to the window that scrolls only inside itself. On a phone the window scrolls. */
 .app {
   display: grid;
-  grid-template-columns: var(--side-width) minmax(0, 1fr);
-  height: 100dvh;
-  overflow: hidden;
   background: var(--canvas);
 }
 .main {
   min-width: 0;
-  margin: var(--panel-inset) var(--panel-inset) var(--panel-inset) 0;
   background: var(--page);
   border-radius: var(--radius-panel);
   box-shadow: var(--panel-shadow);
-  overflow: auto;
   overscroll-behavior: contain;
 }
+@media (min-width: 760px) {
+  .app { height: 100dvh; overflow: hidden; }
+  :global(:root:not([data-sidebar="hidden"])) .app { grid-template-columns: var(--side-width) minmax(0, 1fr); }
+  :global(:root[data-sidebar="hidden"]) .app { grid-template-columns: minmax(0, 1fr); }
+  .main { overflow: auto; }
+  :global(:root:not([data-sidebar="hidden"])) .main { margin: var(--panel-inset) var(--panel-inset) var(--panel-inset) 0; }
+  :global(:root[data-sidebar="hidden"]) .main { margin: var(--panel-inset); }
+}
 @media (max-width: 759px) {
-  .app { grid-template-columns: 1fr; height: auto; overflow: visible; }
-  .main { margin: 0 var(--space-2) var(--space-2); overflow: visible; }
+  .app { grid-template-columns: 1fr; }
+  :global(:root:not([data-sidebar="hidden"])) .main { margin: 0 var(--space-2) var(--space-2); }
+  :global(:root[data-sidebar="hidden"]) .main { margin: var(--space-2); }
 }

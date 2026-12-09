@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Needs } from '../../../lib/book/inbox-types';
 import { Label } from '../parts/section';
 import { StatusDot } from '../parts/status';
+import { SidebarToggle } from '../shell/sidebar-toggle';
 import { NEED_STATUS } from './needs';
 import styles from './rail.module.css';
 
@@ -21,6 +22,7 @@ function Item({ item, need }: { item: RailItem; need?: Exclude<Needs, 'wrong'> }
 export function Rail({ folders, needs }: { folders: RailItem[]; needs: (RailItem & { need: Exclude<Needs, 'wrong'> })[] }) {
   return (
     <>
+      <span className={styles.toggle}><SidebarToggle place="page" /></span>
       {folders.map((f) => <Item key={f.label} item={f} />)}
       <div className={styles.needs}>
         <div className={styles.head}><Label gap="none">Needs</Label></div>

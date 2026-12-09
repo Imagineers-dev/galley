@@ -1,0 +1,17 @@
+/* Hide or show the book's sidebar: on the dark canvas beside day/night when open, on the page when hidden. */
+.button {
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  cursor: pointer;
+}
+.canvas { display: grid; width: 30px; height: 30px; color: var(--canvas-ink-2); }
+.canvas:hover { background: var(--canvas-hover); color: var(--canvas-ink); }
+.canvas:focus-visible { outline-color: var(--canvas-focus); }
+.page { width: 28px; height: 28px; color: var(--ink-3); }
+.page:hover { background: var(--sunk); color: var(--ink); }
+:global(:root:not([data-sidebar="hidden"])) .page { display: none; }
+:global(:root[data-sidebar="hidden"]) .page { display: grid; }

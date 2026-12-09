@@ -15,6 +15,11 @@
 .countOn { color: var(--ink-2); }
 .needs { display: contents; }
 .head { padding-left: 10px; }
+:global(:root:not([data-sidebar="hidden"])) .toggle { display: none; }
+:global(:root[data-sidebar="hidden"]) .toggle { display: flex; }
+@media (min-width: 1200px) {
+  .toggle { margin-bottom: var(--space-1); }
+}
 @media (max-width: 1199px) {
   .head { display: none; }
 }

@@ -92,6 +92,7 @@ Every page of a book sits in one shell, built from small parts in `apps/book/app
 - **The panel** is the page: a rounded (18px) raised plane with `--panel-shadow`, inset 10px from the window. It scrolls inside itself, so the sidebar and the breadcrumb bar (`Breadcrumbs`, sticky at its top) stay put.
 - **Where you are** is a lighter pill, with no state colour; hover is a faint light wash. Counts keep their state colours.
 - **Day or night** (`ThemeToggle`) is one icon button beside the brand, drawn by the server: the page's colour scheme shows the moon or the sun, so nothing flickers.
+- **Hiding the sidebar** (`SidebarToggle`) is one icon button beside day/night that tucks the sidebar away so the panel fills the window, and appears at the start of the breadcrumbs (or the inbox's rail) to bring it back; the choice is kept (`data-sidebar` on `<html>`).
 - On a phone the window scrolls again: the sidebar on top, the panel below.
 
 ## Widths

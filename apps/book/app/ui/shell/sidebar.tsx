@@ -25,6 +25,7 @@ import { NavIcon, NavLabel, WaitsDot } from './nav-parts';
 import { NavSync } from './nav-sync';
 import { type NavNode, NavTree } from './nav-tree';
 import styles from './sidebar.module.css';
+import { SidebarToggle } from './sidebar-toggle';
 import { ThemeToggle } from './theme-toggle';
 
 /** The features under which some paper waits on the editor. */
@@ -71,6 +72,7 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
       <div className={styles.brandRow}>
         <Link href={href.books()} className={styles.brand}><BrandMark /> Galley</Link>
         <ThemeToggle />
+        <SidebarToggle place="canvas" />
       </div>
       <BookSwitcher book={book} books={books} />
       <nav className={styles.now} aria-label="Now">

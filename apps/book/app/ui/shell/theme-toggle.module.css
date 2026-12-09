@@ -1,6 +1,6 @@
 /* Day or night: two buttons, and the page's colour scheme shows the one that switches to the other. No script,
    so nothing flickers when the page loads. */
-.form { margin: 0 var(--space-1) 14px 0; }
+.form { margin: 0; }
 .button {
   display: grid;
   place-items: center;

@@ -13,6 +13,8 @@
   background: color-mix(in srgb, var(--page) 90%, transparent);
   backdrop-filter: blur(10px);
 }
+.lead { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.lead > button { margin: -4px 0; }
 .trail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
 .trail b { color: var(--ink); font-weight: 500; }
 .trail > a:hover { color: var(--ink); }
