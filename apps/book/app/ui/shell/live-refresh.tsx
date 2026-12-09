@@ -4,7 +4,7 @@
 // while you are typing in a field, while slides are presented full screen or while the tab is hidden (the page catches
 // up when you are done or come back); and never
 // on a past day, which does not change. A hidden tab lets go of its connection, so many tabs never starve the browser.
-// Work in motion also redraws when an agent says what it is doing; no other page does.
+// The front page and Work in motion also redraw when an agent says what it is doing; no other page does.
 import { usePathname, useRouter } from 'next/navigation';
 import { href } from '../../../lib/routes';
 import { useEffect } from 'react';
@@ -13,7 +13,8 @@ const FLOOR_MS = 2000;
 
 export function LiveRefresh({ book, past }: { book: string; past: boolean }) {
   const router = useRouter();
-  const working = usePathname() === href.inMotion(book);
+  const path = usePathname();
+  const working = path === href.book(book) || path === href.inMotion(book);
   useEffect(() => {
     if (past) return;
     let source: EventSource | null = null;

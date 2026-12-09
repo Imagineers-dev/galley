@@ -5,7 +5,7 @@ import { partsId } from '../lib/book/parts';
 import type { BookRecord } from '../lib/book/types';
 import { ids } from '../lib/book/types';
 import { current } from '../lib/book/views';
-import { type Presence, working } from '../lib/book/working';
+import { type Presence, liveWorks, working } from '../lib/book/working';
 import { heard, presenceIn, saying } from '../lib/server/presence';
 
 const WORK = ids.work('tasks', 'goal');
@@ -24,8 +24,19 @@ const said = (who: string, m: number, work = WORK, part?: number): Presence => (
 describe('who is working now', () => {
   it('puts an agent on the piece and part it said, with how many parts there are', () => {
     expect(working(now, [said('agent:codex', 3, WORK, 2)], AT).byWork.get(WORK)).toEqual([
-      { who: 'codex', work: WORK, part: { n: 2, title: 'Check', of: 2 }, line: 'Writing the checks', heard: minutesAgo(3) },
+      { who: 'codex', work: WORK, part: { n: 2, title: 'Check', of: 2 }, line: 'Writing the checks', said: minutesAgo(3), heard: minutesAgo(3) },
     ]);
+  });
+
+  it("names a repository's script by its repository", () => {
+    expect(working(now, [said('repo:example-app', 1)], AT).byWork.get(WORK)?.[0].who).toBe('example-app');
+  });
+
+  it('lists the pieces in progress with the one spoken of latest first, and everyone on each', () => {
+    const OTHER = ids.work('tasks', 'other');
+    const both = current([...now.values(), work(OTHER, 'now')]);
+    const live = liveWorks(working(both, [said('agent:codex', 9), said('agent:claude', 2, OTHER), said('repo:example-app', 5)], AT));
+    expect(live.map((l) => [l.work, l.on.map((o) => o.who)])).toEqual([[OTHER, ['claude']], [WORK, ['example-app', 'codex']]]);
   });
 
   it('shows agents heard in the last hour only', () => {

@@ -8,13 +8,14 @@ import { type Current, replacedBy } from './views';
 
 /** What one agent last said and when it was last heard, in one book. Times are ISO, UTC. */
 export type Presence = { who: string; heard: string; said?: { work: string; part?: number; line: string; at: string } };
-/** One agent on one piece of work: its name, the part it is on (of how many), what it said, when it was last heard. */
-export type OnWork = { who: string; work: string; part: { n: number; title: string; of: number } | null; line: string; heard: string };
+/** One agent on one piece of work: its name, the part it is on (of how many), what it said and when, and when it was last heard. */
+export type OnWork = { who: string; work: string; part: { n: number; title: string; of: number } | null; line: string; said: string; heard: string };
 /** Why an agent at work is on no piece: it said nothing lately, or the piece it named is finished, replaced or gone. */
 export type Elsewhere = { who: string; heard: string; why: 'unsaid' | 'gone' };
 export type Working = { byWork: Map<string, OnWork[]>; elsewhere: Elsewhere[] };
 
-const name = (who: string) => who.replace(/^agent:/, '');
+/** An agent by its name; a repository's script (galley doing) by its repository's. */
+const name = (who: string) => who.replace(/^(agent|repo):/, '');
 const minutes = (m: number) => m * 60_000;
 
 /** The part an agent is on, in words. */
@@ -41,7 +42,11 @@ export function working(now: Current, presence: Presence[], at: string): Working
     const named = said.part ? wp?.parts[said.part - 1] : undefined;
     // A part marked done since is no longer the one it is on.
     const part = named && named.state !== 'done' && wp ? { n: named.n, title: named.title, of: wp.parts.length } : null;
-    byWork.set(said.work, [...(byWork.get(said.work) ?? []), { who: name(p.who), work: said.work, part, line: said.line, heard: p.heard }]);
+    byWork.set(said.work, [...(byWork.get(said.work) ?? []), { who: name(p.who), work: said.work, part, line: said.line, said: said.at, heard: p.heard }]);
   }
   return { byWork, elsewhere };
 }
+
+/** The pieces being worked on now, the one spoken of latest first, each with everyone on it. */
+export const liveWorks = (w: Working): { work: string; on: OnWork[] }[] =>
+  [...w.byWork].map(([work, on]) => ({ work, on: [...on].sort((a, b) => b.said.localeCompare(a.said)) })).sort((a, b) => b.on[0].said.localeCompare(a.on[0].said));

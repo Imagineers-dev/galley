@@ -1,4 +1,4 @@
-// The gate for the routes a repository on this machine calls (/api/commits, checkouts, history, pickup, works), and
+// The gate for the routes a repository on this machine calls (/api/commits, checkouts, doing, history, pickup, works), and
 // the one a recorder calls (/api/meetings). A call must come to the loopback address, not from another site in a
 // browser, carry JSON when it writes, and bring its key for the book it names (a call without one is refused). A key
 // lives in ~/.config/galley/<name>.token.
