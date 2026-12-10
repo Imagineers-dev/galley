@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.12.0', change: 'Start every paper and document from book_guide with template: intent, spec, plan, research or notes. Each says what that kind needs and gives a whole HTML file. Papers and documents are now set in the book\'s house style (reading type, tables, figures, and components such as lede, compare, steps, stats, note and ask), so write plain HTML with no stylesheet; a paper\'s own <style> still wins wherever it says something, and older papers take the house style where they set nothing. Put code in a <pre><code class="language-ts"> block, or a fenced Markdown block with its language, and the book colours it. Read book_guide topic "papers" again: it now covers the words and when to show rather than tell.' },
   { version: '0.11.0', change: 'Visual HTML papers by default: book_write_paper now writes freeform HTML by default (format: "html", or "markdown" for plain prose), shown in a self-contained sandboxed frame that follows Day and Night. Put the points the editor approves in <p> or <li> elements (numbered ¶1, ¶2… for book_brief, book_translate_paper and book_add_test) and wrap mockups and SVG drawings in <figure> or <svg>. Read book_guide topic "papers" before writing one.' },
   { version: '0.10.0', change: 'Parts and what you are doing now: once a piece\'s How it gets built is approved, declare its parts with book_parts. While you work, say which piece and part you are on, and what you are doing, with book_doing: when you start a part, whenever what you do changes, and at least every ten minutes. Mark each part done with book_part_done and what the editor can try. The editor watches this live on Work in motion.' },
   { version: '0.9.0', change: 'Meetings: calls recorded in Hex arrive in Galley and are sorted into the book they were about, by the editor\'s rules, a sorting agent (book_guide topic "sorting", with a sorting key) or the editor. A meeting is a record with its transcript in the Meetings section; work may begin from one (origin: { meeting, at }). An agent key now reads only the books it names.' },
@@ -95,10 +96,11 @@ A feature's three papers govern every piece of work under it; each piece writes 
 with \`book_translate_paper\`, citing the editor's lines it serves. Work that does something its feature's papers
 neither ask for nor allow says so with \`book_beyond\` and needs its own What you'll get approved.
 
-Papers for the editor are written in freeform visual HTML by default (\`book_write_paper\`), so you can show
-before-and-after layouts, screen mockups, flows in inline SVG and ordered cards instead of a wall of text; pass
-\`format: "markdown"\` only when plain prose is clearer. Every \`<p>\` and \`<li>\` outside \`<figure>\` and \`<svg>\` is
-numbered \`¶1\`, \`¶2\`… for translations and tests. Read \`book_guide\` with \`topic: "papers"\` before writing one.
+Papers for the editor are written in visual HTML by default (\`book_write_paper\`), set in the book's house style:
+show before and after, screens, flows, steps and numbers instead of a wall of text; pass \`format: "markdown"\` only
+when plain prose is clearer. Start each from its template (\`book_guide\` with \`template\`: \`intent\`, \`spec\` or
+\`plan\`), and read \`book_guide\` with \`topic: "papers"\` for the craft. Every \`<p>\` and \`<li>\` outside \`<figure>\` and
+\`<svg>\` is numbered \`¶1\`, \`¶2\`… for translations and tests.
 
 ## Promises and proof
 
@@ -124,7 +126,7 @@ numbered \`¶1\`, \`¶2\`… for translations and tests. Read \`book_guide\` wit
 - When the team will discuss a feature, attach the deck to it: an HTML file with \`book_attach\` (\`slides: true\`)
   and the feature's id. It shows on the feature's page and under its chapter, with a Present button.
 - Write research where the product came from (interviews, studies, comparisons) as documents with \`book_write\`,
-  in HTML or Markdown: they read as pages of the book, with no why, what or how. File each with a \`folder\` such as \`market/competitors\` (a new folder is made by naming it), \`tags\`, and
+  in HTML or Markdown, starting from \`book_guide\` \`template: "research"\` (or \`"notes"\`): they read as pages of the book, with no why, what or how. File each with a \`folder\` such as \`market/competitors\` (a new folder is made by naming it), \`tags\`, and
   \`informs\`: the features it led to.
 - Beside the product and Research, the book has the sections the team asks for (meeting notes, design, pitch
   decks). Define one with \`book_section\` only when asked, list them with \`book_sections\`, and file into one with
@@ -152,7 +154,9 @@ work's story lists it.
 
 Everything in the book is read by a person first. Write plain English: a title says the whole thing in a few
 words, what happens and to whom; people and things are the subjects and what they do is the verb; short
-sentences and everyday words; no ids or code names where a plain word works.
+sentences and everyday words; no ids or code names where a plain word works. Answer first, and show rather than
+tell: a table for anything compared, a code block that names its language for any code, a figure for any screen or
+flow (\`book_guide\` topic \`"papers"\`). This holds for asks, decisions, findings and the diary too, in Markdown.
 
 ## Keeping up
 

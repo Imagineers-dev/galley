@@ -61,6 +61,18 @@
   --canvas-icon-teal: #5EEAD4;
   --canvas-icon-brown: #E7B98A;
 
+  /* Code an agent wrote, coloured by kind of word. Like the icon tones they name things, never a state, and each is
+     at least 5.5:1 on --sunk, the well code sits in, by day and by night. Lines a diff adds or takes away borrow the
+     pale done and went-wrong planes. */
+  --code-keyword: light-dark(#7E22CE, #D8B4FE);
+  --code-string: light-dark(#0E6B64, #5EEAD4);
+  --code-number: light-dark(#9A3412, #FDA56B);
+  --code-type: light-dark(#A21550, #F9A8D4);
+  --code-attr: light-dark(#4F566B, #A3ADC2);
+  --code-comment: var(--ink-3);
+  --code-added: var(--done-soft);
+  --code-removed: var(--event-soft);
+
   /* The canvas the sidebar sits on, and the page as a raised panel on it. */
   --canvas: light-dark(#12162B, #07080B);
   --canvas-ink: #EEF1FA;

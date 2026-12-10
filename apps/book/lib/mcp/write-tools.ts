@@ -86,7 +86,7 @@ export function registerWriteTools(server: McpServer) {
     }));
 
   server.registerTool('book_write_paper', {
-    description: "Write the Why (intent), What you'll get (spec) or How it gets built (plan) of one piece of work or one feature, for the editor, in plain words. HTML is the default: a self-contained visual page with its own <style> and <svg> (read book_guide topic \"papers\" first, and put the points the editor approves in <p> or <li> elements); pass format: \"markdown\" for plain prose. Name work or feature, not both. A work's agents' version is written with book_translate_paper once the editor approves.",
+    description: "Write the Why (intent), What you'll get (spec) or How it gets built (plan) of one piece of work or one feature, for the editor, in plain words. HTML is the default: a self-contained visual page set in the book's house style, with any <style> and <svg> of its own (start from book_guide template \"intent\", \"spec\" or \"plan\", read book_guide topic \"papers\", and put the points the editor approves in <p> or <li> elements); pass format: \"markdown\" for plain prose. Name work or feature, not both. A work's agents' version is written with book_translate_paper once the editor approves.",
     inputSchema: {
       book, work: z.string().optional().describe('The piece of work this paper belongs to'), feature: z.string().optional().describe('The feature this paper belongs to'),
       kind: z.enum(['intent', 'spec', 'plan']), for: z.enum(['editor']),

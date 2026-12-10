@@ -1,8 +1,12 @@
 // Stamping an HTML paper for its sandboxed frame: exact id="pN" data-p="¶N" attributes on the tags scanHtmlPaper()
-// numbered (stripping only pre-existing id / data-p / data-gap attributes with a quote-aware attribute scanner), plus
-// the Day/Night scheme, ¶ badge styling, height reporter and #pN scroll bridge before the real </body> or </html>. Pure.
+// numbered (stripping only pre-existing id / data-p / data-gap attributes with a quote-aware attribute scanner), the
+// house style for writing at the top of the paper's head (before its own styles, and at no weight, so they win), its
+// plain code blocks coloured, plus the Day/Night scheme, ¶ badge styling, height reporter and #pN scroll bridge before
+// the real </body> or </html>. Every change is made in one pass, at the positions one scan found. Pure.
 import type { Theme } from '../theme';
+import { colouredBlock } from './highlight';
 import { scanHtmlPaper } from './html-paper';
+import { WRITING_FRAME_CSS } from './writing-frame.generated';
 
 const RESERVED_ATTRS = new Set(['id', 'data-p', 'data-gap']);
 
@@ -90,11 +94,17 @@ const BRIDGE_JS = `(() => {
   send({ type: 'galley:ready' });
 })();`;
 
+/** The scheme the reader chose (or the system's), and --night with it, which thins reading text a little at night. */
+const schemeCss = (theme?: Theme) => (theme
+  ? `:root { color-scheme: ${theme}; } :where(:root) { --night: ${theme === 'dark' ? 1 : 0}; }`
+  : ':where(:root) { color-scheme: light dark; } @media (prefers-color-scheme: dark) { :where(:root) { --night: 1; } }');
+
+type Edit = { start: number; end: number; text: string };
+
 export function stampHtmlPaper(html: string, options: { gaps?: Set<number>; theme?: Theme } = {}): string {
-  const { hits, bodyEnd, htmlEnd } = scanHtmlPaper(html);
+  const { hits, code, headStart, bodyEnd, htmlEnd } = scanHtmlPaper(html);
   const gaps = options.gaps ?? new Set<number>();
-  const scheme = options.theme ? `:root { color-scheme: ${options.theme}; }` : ':where(:root) { color-scheme: light dark; }';
-  const bridge = `<style data-galley>${scheme}
+  const bridge = `<style data-galley>${schemeCss(options.theme)}
 :where(html, body) { height: auto; min-height: 0; }
 :where(body) { display: flow-root; }
 :where([data-p])::after { content: " " attr(data-p); font: 500 11px/1.4 system-ui, sans-serif; letter-spacing: .06em; opacity: .48; white-space: nowrap; }
@@ -102,12 +112,18 @@ export function stampHtmlPaper(html: string, options: { gaps?: Set<number>; them
 :where([data-target="true"]) { background: light-dark(#ECEFF4, #20242C); box-shadow: -6px 0 0 light-dark(#ECEFF4, #20242C), 6px 0 0 light-dark(#ECEFF4, #20242C); border-radius: 3px; }
 </style><script data-galley>${BRIDGE_JS}</script>`;
   const insertAt = bodyEnd ?? htmlEnd ?? html.length;
-  let out = `${html.slice(0, insertAt)}${bridge}${html.slice(insertAt)}`;
-  for (let k = hits.length - 1; k >= 0; k--) {
-    const h = hits[k];
-    if (h.openEnd > insertAt) continue;
-    const attrs = `id="p${h.n}" data-p="¶${h.n}"${gaps.has(h.n) ? ' data-gap="true"' : ''}`;
-    out = `${out.slice(0, h.openStart)}${rewriteOpeningTag(out.slice(h.openStart, h.openEnd), attrs)}${out.slice(h.openEnd)}`;
-  }
+  const edits: Edit[] = [
+    // The house style may land before the paper's <meta charset>; the frame's response names utf-8 in its headers.
+    { start: headStart, end: headStart, text: `<style data-galley-writing>${WRITING_FRAME_CSS}</style>` },
+    ...code.filter((c) => c.end <= insertAt).map((c) => ({ start: c.start, end: c.end, text: colouredBlock(html, c) })),
+    ...hits.filter((h) => h.openEnd <= insertAt).map((h) => ({
+      start: h.openStart, end: h.openEnd,
+      text: rewriteOpeningTag(html.slice(h.openStart, h.openEnd), `id="p${h.n}" data-p="¶${h.n}"${gaps.has(h.n) ? ' data-gap="true"' : ''}`),
+    })),
+    { start: insertAt, end: insertAt, text: bridge },
+  ];
+  // From the end back, so each edit's positions still hold; edits at one position keep the order of the list.
+  let out = html;
+  for (const e of edits.map((e, k) => ({ ...e, k })).sort((a, b) => b.start - a.start || b.k - a.k)) out = `${out.slice(0, e.start)}${e.text}${out.slice(e.end)}`;
   return out;
 }

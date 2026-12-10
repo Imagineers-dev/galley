@@ -32,6 +32,8 @@ Every role is a token in `apps/book/app/styles/tokens.css`, defined once as a da
 | `--notice` | `#EEF0F4` | `#1D2028` | A quiet band across the page (reading an earlier day) |
 | `--canvas`, `--canvas-ink`, `-2`, `-3` | `#12162B`, `#EEF1FA`, `#B4BBD3`, `#949DBA` | `#07080B`, same inks | The sidebar's dark canvas and its text |
 | `--canvas-on`, `--canvas-on-ink`, `--canvas-focus` | white at 13%, `#FFFFFF`, `#EEF1FA` | same | Where you are in the sidebar, its text, and focus on the canvas |
+| `--code-keyword`, `-string`, `-number`, `-type`, `-attr` | `#7E22CE`, `#0E6B64`, `#9A3412`, `#A21550`, `#4F566B` | `#D8B4FE`, `#5EEAD4`, `#FDA56B`, `#F9A8D4`, `#A3ADC2` | Kinds of word in code agents wrote; like icon tones, they name things and never a state |
+| `--code-comment`, `--code-added`, `--code-removed` | `--ink-3`, `--done-soft`, `--event-soft` | same | A comment; the lines a diff adds and takes away |
 
 Every text colour is at least 5.5:1 on the planes it sits on, by day and by night, and white on a solid badge too (checked 19 November 2026). Re-check any new pair before using it.
 
@@ -131,6 +133,7 @@ Every page is built from the parts in `apps/book/app/ui/parts/`, each with its o
 - **The page:** `Sheet`, `PageHead` (eyebrow, title, lede, and one card at the right), `Eyebrow`, `Lede`, `Flow`, `Split`, and `ReaderOnly` for words only a screen reader needs.
 - **Sections and labels:** `Section` (a small capital label, or variant `title` with a lede) and `Label` (tones plain, waiting, event, words, canvas; gaps none, small, section).
 - **Reading:** `Prose` (Markdown through `lib/book/markdown.ts`, which keeps agents' links honest; numbered for a editor paper) and `Quote` (the editor's words).
+- **Writing:** everything agents write (papers, documents, Markdown anywhere) is set by one global stylesheet, `app/styles/writing.css`, under the class `writing` that `Prose` gives. It sets headings, tables, coloured code (from `lib/book/highlight.ts`), figures and the components agents may use (`lede`, `note`, `ask`, `compare` with `before`/`after`, `cards`/`card`, `steps`, `stats`/`stat`, `tag`, `screen`, `table`). Every selector is a single `:where()`, so it has no weight and any rule a paper writes wins. A sealed HTML paper carries its own copy at the top of its head, written from the tokens and this file by `pnpm writing-frame`.
 - **State:** `StatusPill` (with a `small` size for tags), `StatusDot` and `StateLine`, given a state; `statusOf` maps the book's states to the one colour each means.
 - **Things to act on:** `Button`, `ButtonLink` and `Buttons` (kinds plain, main, quiet, small; `buttonLook` for a link another part draws), `Card` (tones plain, waiting, done, event; `flat` without its shadow, `flush` for a card of linked bands), `CardTitle`, `Cards`.
 - **Small text:** `Meta`, `Row`, `TextLink`, `Empty`, and `Item` for an entry in a list.

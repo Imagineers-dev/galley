@@ -6,6 +6,7 @@ import { SIDEBAR_COOKIE, sidebarOf } from '../lib/sidebar';
 import { THEME_COOKIE, themeOf } from '../lib/theme';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/writing.css';
 
 // The faces: Literata to read, Fraunces (soft) for titles, Inter for the interface.
 const literata = Literata({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--font-literata', display: 'swap' });

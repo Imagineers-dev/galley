@@ -1,6 +1,6 @@
 {
   "name": "@galley/book",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -10,6 +10,7 @@
     "start": "next start --hostname 127.0.0.1 --port 3300",
     "migrate": "node --env-file-if-exists=.env.local scripts/migrate.ts",
     "key": "node --env-file-if-exists=.env.local --import ./scripts/ts-resolve.mjs scripts/key.ts",
+    "writing-frame": "node --import ./scripts/ts-resolve.mjs scripts/writing-frame.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "galley:setup": "node scripts/setup.mjs",
@@ -21,6 +22,7 @@
     "@clickhouse/client": "1.25.0",
     "@modelcontextprotocol/sdk": "1.26.0",
     "@phosphor-icons/react": "2.1.10",
+    "highlight.js": "11.11.1",
     "markdown-it": "14.1.0",
     "mcp-handler": "1.1.0",
     "next": "16.4.6",

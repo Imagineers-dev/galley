@@ -1,110 +1,95 @@
-// How an agent writes a visual HTML paper (Why, What you'll get, How it gets built) for the editor. Served by
-// book_guide (topic "papers"), so every repository writes HTML papers the way this Galley shows and numbers them.
-// A change here is a change to the method: bump the version and add a line to CHANGES.
+// How an agent writes for the editor: the craft of the words, when to show rather than tell, and the house style
+// every paper and document is set in. Served by book_guide (topic "papers"); the templates for each kind of writing
+// come from book_guide({ template }). A change here is a change to the method: bump the version and add to CHANGES.
 
-export const PAPER_GUIDE = `# Writing visual HTML papers for the book
+export const PAPER_GUIDE = `# Writing for the book
 
-Every paper for the editor — **Why** (\`intent\`), **What you'll get** (\`spec\`) and **How it gets built** (\`plan\`) —
-is written in freeform HTML by default (\`book_write_paper\`). Instead of a wall of plain Markdown, show the editor
-what is changing: before-and-after layouts, screen mockups, flows in SVG, side-by-side comparisons and ordered slices.
-Pass \`format: "markdown"\` only when plain prose says it best.
+Everything you write is read by a person first: the editor, and whoever picks the work up after you. They should
+understand it in one reading, see the important things without hunting, and never have to ask you to tidy it.
 
-## How the book numbers your points (¶1, ¶2…)
+**Start from a template.** Call \`book_guide\` with \`template\`: \`intent\` (Why), \`spec\` (What you'll get), \`plan\`
+(How it gets built), \`research\`, or \`notes\`. Each returns what that kind needs, in order, and a whole HTML file
+built from the house style. Replace every sample with the real thing and cut what does not apply.
 
-The book still holds every piece of work and every test to the lines the editor approved:
+## The words
+
+- **Answer first.** The first lines say the whole thing: the problem and the outcome, the finding, the decision.
+  Detail follows for whoever wants it.
+- **A title says what happens, and to whom**, in a few plain words: "A paper opens where you stopped reading",
+  not "Reading position persistence".
+- **People and things are the subjects; what they do is the verb.** "The server refuses the call", not "refusal
+  handling occurs".
+- **Start each sentence with what the reader knows, and end it with what is new.** Keep sentences short and words
+  everyday. No ids, code names or jargon where a plain word works.
+- **Be concrete.** Numbers with units, real sample words in mockups, dates as "3 December 2026".
+- **One idea per paragraph**, and every word doing work. Cut the rest.
+
+## Show, don't tell
+
+Choose the form that fits what you are saying. Never write more than three paragraphs in a row without one of these.
+
+| You are saying | Show it as |
+|---|---|
+| How it is now and how it will be | \`<div class="compare">\` with a \`before\` and an \`after\` |
+| Options, or several things side by side | \`<div class="cards">\` of \`card\`s, or a table |
+| Anything compared on the same qualities | A table: one row per thing, one column per quality |
+| Steps in order, the slices of a plan | \`<ol class="steps">\`, each item opening with a bold title |
+| A screen, a state, a flow | A \`<figure>\` (with the class \`screen\` for a screen), drawn in HTML or inline SVG |
+| A few numbers that tell the story | \`<div class="stats">\` of \`stat\`s, the number in \`<b>\` |
+| Code: a type, a command, a diff | \`<pre><code class="language-ts">\` (or bash, sql, json, css, diff…) |
+| Something the reader must not miss | \`<div class="note">\` |
+| A question only the editor can settle | \`<div class="ask">\`, with what you recommend |
+
+Code is always in a code block that names its language, so it is coloured; never in a paragraph, never in a block
+without a language. Write the code as text (escape \`<\` as \`&lt;\`) and quote the class (\`class="language-ts"\`);
+a block holding other markup is shown as written. A short name in a sentence (\`book_brief\`) goes in \`<code>\`. In
+Markdown, write a fenced block with its language (\`\`\`ts) and plain Markdown tables: they are set the same way.
+
+## The house style
+
+Every paper and document is set in the book's own house style: reading type, headings, tables with a header row and
+hairlines, coloured code, figures, and these components. You write plain, meaningful HTML; you never need a
+stylesheet. A paper's own \`<style>\` still wins over the house style wherever it says something, so style a mockup
+or improve a part as you need. Use the book's names for colours (\`var(--ink)\`, \`var(--ink-3)\`, \`var(--line)\`,
+\`var(--sunk)\`, \`var(--done)\`, \`var(--event)\`); they follow Day and Night.
+
+- **Headings:** \`<h2>\` names a section; \`<h3>\` is a small capital label within one.
+- \`lede\`: the opening paragraph, which says the whole thing.
+- \`note\` and \`ask\`: an aside, and a question for the editor. Open either with a \`<b>\` label.
+- \`compare\` with \`before\` and \`after\`; \`cards\` with \`card\`: grids that fold to one column on a narrow pane.
+- \`steps\`: an \`<ol>\` of numbered cards.
+- \`stats\` with \`stat\`: big numbers with a label.
+- \`tag\`: a small label in a sentence.
+- \`screen\`: a \`<figure>\` drawn as a window, for a mockup of the product.
+- \`table\`: a wrapper that lets a wide table scroll in a paper. Documents and Markdown add it themselves.
+
+Colour means something in the book: cobalt (\`ask\`) is only what waits on the editor, green is done or wanted, red
+is what went wrong or is going away. Never use amber or yellow.
+
+## Papers: how the book numbers your points (¶1, ¶2…)
 
 - **Every \`<p>\` and every \`<li>\` with words of its own** (outside \`<figure>\` and \`<svg>\`) becomes a numbered
-  line (\`¶1\`, \`¶2\`…) that \`book_brief\` lists, \`book_translate_paper\` cites as \`[¶2]\`, and \`book_add_test\`
-  proves as \`spec¶2\`.
-- **Wrap every mockup, drawing and decorative chrome in \`<figure>\` or \`<svg>\`** (or \`aria-hidden="true"\`). Button
-  labels, sample rows and fake menus inside a \`<figure>\` are never numbered as requirements.
-- A paper with no \`<p>\` or \`<li>\` outside \`<figure>\` and \`<svg>\` is refused when written, so you can never get
-  a paper approved with zero citable lines.
+  line that \`book_brief\` lists, \`book_translate_paper\` cites as \`[¶2]\`, and \`book_add_test\` proves as \`spec¶2\`.
+  So everything the editor approves goes in a \`<p>\` or an \`<li>\`. Table cells and stats are never numbered.
+- **Wrap every mockup and drawing in \`<figure>\` or \`<svg>\`** (or \`aria-hidden="true"\`), so its sample words are
+  never numbered as requirements.
+- A paper with no \`<p>\` or \`<li>\` outside \`<figure>\` and \`<svg>\` is refused.
 
-## The file
+## Papers: the file
 
-- Self-contained HTML (\`<!doctype html>\`, \`<meta charset="utf-8">\`, \`<meta name="color-scheme" content="light dark">\`,
-  \`<style>\` and \`<body>\`). The paper runs in a strict sandbox with **no network**: no CDN stylesheets, web fonts,
-  external scripts or \`/<book>/file/…\` addresses. Draw figures in inline \`<svg>\` and HTML.
-- Keep the file under 256 KB. Never dump large base64 screenshots into a paper; draw crisp mockups and diagrams.
-- The frame sizes itself to your document's height so there is no nested scrollbar. Never set \`min-height: 100vh\`
-  or fixed viewport heights on \`html\` or \`body\`, and never call \`alert()\`, \`prompt()\` or \`print()\`.
-- Lay out fluidly from 500px (the inbox reading pane) up to 1200px+ (the full paper page): use CSS grid with
-  \`repeat(auto-fit, minmax(min(100%, 260px), 1fr))\`, \`viewBox\` with \`width="100%"\` on SVGs, and \`overflow-x: auto\`
-  around wide tables.
+- Self-contained HTML (\`<!doctype html>\`, \`<meta charset="utf-8">\`, \`<title>\`, \`<body>\`). It runs in a sealed
+  frame with **no network**: no web fonts, stylesheets, scripts or addresses from elsewhere. Draw in HTML and SVG.
+- Keep it under 256 KB. Never paste large base64 screenshots; draw crisp mockups instead.
+- The frame takes your document's height. Never set \`min-height: 100vh\` or fixed heights on \`html\` or \`body\`,
+  and never call \`alert()\`, \`prompt()\` or \`print()\`.
+- It is read from 500px wide (the inbox) to 1200px and more (the full page). The house grids fold by themselves;
+  give an SVG a \`viewBox\` and \`width="100%"\`.
+- An SVG follows Day and Night only when its colours do: draw with \`currentColor\` (\`fill="currentColor"\` on text,
+  \`stroke="currentColor"\` on lines) or the book's names, never a fixed black or white. SVG text is black unless told.
 
-## Light and dark, in Feather's palette
+## Documents
 
-The paper follows the book's Day and Night toggle automatically through \`light-dark()\`. Name your colours once:
-
-\`\`\`css
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#FFFFFF, #121419);
-  --well: light-dark(#F2F4F8, #181B21);
-  --ink: light-dark(#0B0D12, #F6F7FA);
-  --ink-2: light-dark(#363B47, #C5CAD4);
-  --ink-3: light-dark(#555C6A, #959CAA);
-  --line: light-dark(#E7EAF0, #232731);
-  --line-strong: light-dark(#D2D7E0, #2F3440);
-  --accent: light-dark(#0F766E, #5EEAD4);
-  --before: light-dark(#A3203A, #FF9AAE);
-  --before-soft: light-dark(#FFEEF1, #2E161C);
-  --after: light-dark(#0B6B43, #7FD8A9);
-  --after-soft: light-dark(#E8F7EF, #12291F);
-}
-\`\`\`
-
-Keep the page light as air: open white space, one-pixel hairlines, sturdy near-black reading text (20px Georgia or
-serif for reading prose at 64ch, \`system-ui, sans-serif\` for labels, cards and UI mockups), and pale tints only where
-contrast helps. No amber or yellow.
-
-## What makes each paper shine
-
-- **Why (\`intent\`):** lead with the problem in one clear paragraph, show **Today vs Wanted** side by side, name who
-  it touches, and call out any open questions.
-- **What you'll get (\`spec\`):** draw the real screen or flow inside a \`<figure>\` (tabs, states, empty and error
-  cases), then list each behaviour and promise the editor is approving as crisp \`<p>\` or \`<li>\` lines below it.
-- **How it gets built (\`plan\`):** draw the layers or data flow in an inline \`<svg>\` inside \`<figure>\`, then step
-  through the ordered slices as cards whose \`<p>\` and \`<li>\` items say what changes and what can be tried after each.
-
-## Start from this
-
-\`\`\`html
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="color-scheme" content="light dark">
-<style>
-  :root {
-    color-scheme: light dark;
-    --bg: light-dark(#FFFFFF, #121419); --well: light-dark(#F2F4F8, #181B21);
-    --ink: light-dark(#0B0D12, #F6F7FA); --ink-2: light-dark(#363B47, #C5CAD4); --ink-3: light-dark(#555C6A, #959CAA);
-    --line: light-dark(#E7EAF0, #232731); --accent: light-dark(#0F766E, #5EEAD4);
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 28px 32px; background: var(--bg); color: var(--ink); font: 20px/1.7 Georgia, serif; }
-  h2 { margin: 28px 0 10px; font: 600 12px/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
-  p, li { max-width: 64ch; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 18px 0; }
-  .card { padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--well); font: 15px/1.55 system-ui, sans-serif; }
-  .card b { display: block; margin-bottom: 6px; font-size: 14px; }
-  figure { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--well); font: 14px/1.5 system-ui, sans-serif; }
-</style>
-</head>
-<body>
-  <p>State the problem or what the editor gets in plain English right at the top.</p>
-  <figure aria-label="Screen preview">
-    <!-- Mockups and SVG diagrams live inside <figure>, so sample UI labels are not numbered as ¶ lines -->
-    <svg viewBox="0 0 800 180" width="100%" role="img" aria-label="Flow"></svg>
-  </figure>
-  <h2>What changes</h2>
-  <div class="grid">
-    <div class="card"><b>First outcome</b><p>Each claim inside a paragraph gets its own ¶ number.</p></div>
-    <div class="card"><b>Second outcome</b><p>Tests and translations cite these ¶ numbers directly.</p></div>
-  </div>
-</body>
-</html>
-\`\`\`
+Research, notes and studies are written with \`book_write\` and read as pages of the book. Their \`<style>\`,
+\`<script>\` and inline SVG are dropped, and only the house classes above are kept, so build them from the house
+style alone. Draw a diagram as its own file (\`book_guide\` topic \`diagrams\`) and link to it.
 `;

@@ -1,0 +1,111 @@
+/* Everything agents write (papers, documents, Markdown anywhere in the book), set the one way, so it reads well by
+   default. Used twice from this one file: in the app under the class "writing" (the Prose part), and in a sealed paper
+   frame, where scripts/writing-frame.ts makes .writing the body. Every selector is a single :where() (with only a
+   pseudo-element after it, which :where() cannot hold), so it has no weight at all: any rule an agent writes for its
+   paper wins over it. The components are named for what they are and
+   the paper guide (lib/mcp/paper-guide.ts) lists them. */
+
+/* The page of reading */
+:where(.writing) {
+  color: var(--ink);
+  font-family: var(--face-read);
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  font-weight: var(--read-weight);
+  letter-spacing: var(--read-track);
+  text-wrap: pretty;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+}
+:where(.writing h1) { margin: 0 0 18px; font-family: var(--face-title); font-weight: var(--title-weight); font-size: var(--title-section); line-height: 1.2; font-variation-settings: 'SOFT' 100; text-wrap: balance; }
+:where(.writing h2) { margin: 44px 0 12px; font-family: var(--face-title); font-weight: var(--title-weight); font-size: var(--title-small); line-height: 1.25; font-variation-settings: 'SOFT' 100; text-wrap: balance; }
+:where(.writing h3) { margin: 32px 0 8px; font: 500 var(--ui-meta)/1.4 var(--face-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+:where(.writing h4) { margin: 24px 0 6px; font: 600 var(--ui-title)/1.4 var(--face-ui); }
+:where(.writing h2), :where(.writing h3) { scroll-margin-top: var(--below-crumbs); }
+:where(.writing p) { margin: 0 0 .9em; }
+:where(.writing ul), :where(.writing ol) { margin: 0 0 .9em; padding-left: 1.2em; }
+:where(.writing li) { margin-bottom: .35em; }
+:where(.writing li)::marker { color: var(--ink-3); }
+:where(.writing strong) { font-weight: 600; }
+:where(.writing a) { color: var(--link); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 3px; }
+:where(.writing .link-domain) { color: var(--ink-3); font: 400 var(--ui-meta)/1.4 var(--face-ui); }
+:where(.writing hr) { margin: 36px 0; border: 0; border-top: 1px solid var(--line); }
+:where(.writing mark) { padding: 0 3px; border-radius: var(--radius-mark); background: var(--selected); color: inherit; }
+:where(.writing kbd) { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-mark); font: 500 var(--ui-meta)/1.4 var(--face-ui); }
+:where(.writing img) { max-width: 100%; height: auto; margin: 10px 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); }
+/* A quote an agent wrote is set apart in the plain tones: violet is only ever the editor's own words. */
+:where(.writing blockquote) { margin: 1em 0; padding: 2px 18px; border-left: 2px solid var(--line-strong); color: var(--ink-2); }
+:where(.writing blockquote p:last-child) { margin: 0; }
+
+/* Tables: a header row, hairlines, figures that line up; a wide one scrolls inside its .table wrapper. */
+:where(.writing .table) { max-width: 100%; margin: 0 0 1.2em; overflow-x: auto; }
+:where(.writing table) { width: 100%; margin: 0 0 1.2em; border-collapse: collapse; font: 400 var(--ui-body)/1.5 var(--face-ui); font-variant-numeric: tabular-nums; }
+:where(.writing .table table) { margin: 0; }
+:where(.writing caption) { padding-bottom: 8px; text-align: left; color: var(--ink-3); font: 400 var(--ui-meta)/1.4 var(--face-ui); }
+:where(.writing th) { padding: 8px 12px; border-bottom: 1px solid var(--line-strong); text-align: left; vertical-align: bottom; font: 500 var(--ui-label)/1.4 var(--face-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+:where(.writing td) { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+/* A name in a cell stays whole; a wide table scrolls inside its wrapper instead. */
+:where(.writing td code) { white-space: nowrap; }
+:where(.writing tbody tr:last-child td) { border-bottom: 0; }
+
+/* Code: inline in a soft pill, blocks in a quiet well, coloured on the server (lib/book/highlight.ts). */
+:where(.writing code) { padding: 1px 6px; border-radius: var(--radius-mark); background: var(--sunk); font: 400 var(--ui-code)/1.5 var(--face-code); }
+:where(.writing pre) { max-width: 100%; margin: 0 0 1.2em; padding: 14px 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--sunk); tab-size: 2; }
+:where(.writing pre code) { display: block; padding: 0; border-radius: 0; background: none; font: 400 var(--ui-code)/1.65 var(--face-code); white-space: pre; }
+:where(.writing .hljs-keyword), :where(.writing .hljs-selector-tag), :where(.writing .hljs-tag), :where(.writing .hljs-meta .hljs-keyword) { color: var(--code-keyword); }
+:where(.writing .hljs-string), :where(.writing .hljs-regexp), :where(.writing .hljs-symbol), :where(.writing .hljs-template-tag) { color: var(--code-string); }
+:where(.writing .hljs-number), :where(.writing .hljs-literal), :where(.writing .hljs-bullet) { color: var(--code-number); }
+:where(.writing .hljs-type), :where(.writing .hljs-built_in), :where(.writing .hljs-title.class_), :where(.writing .hljs-name) { color: var(--code-type); }
+:where(.writing .hljs-attr), :where(.writing .hljs-attribute), :where(.writing .hljs-property), :where(.writing .hljs-selector-class), :where(.writing .hljs-selector-id), :where(.writing .hljs-variable) { color: var(--code-attr); }
+:where(.writing .hljs-title), :where(.writing .hljs-section), :where(.writing .hljs-strong) { font-weight: 600; }
+:where(.writing .hljs-comment), :where(.writing .hljs-quote), :where(.writing .hljs-meta), :where(.writing .hljs-doctag) { color: var(--code-comment); }
+:where(.writing .hljs-comment), :where(.writing .hljs-emphasis) { font-style: italic; }
+:where(.writing .hljs-addition) { display: inline-block; width: 100%; background: var(--code-added); }
+:where(.writing .hljs-deletion) { display: inline-block; width: 100%; background: var(--code-removed); }
+
+/* Figures: a screen, a flow or a drawing, never numbered as a line the editor approves. */
+:where(.writing figure) { margin: 24px 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--sunk); font: 400 var(--ui-body)/1.5 var(--face-ui); }
+:where(.writing figure svg) { display: block; max-width: 100%; height: auto; }
+:where(.writing figcaption) { margin-top: 12px; color: var(--ink-3); font: 400 var(--ui-meta)/1.4 var(--face-ui); }
+:where(.writing details) { margin: 0 0 1em; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); }
+:where(.writing summary) { cursor: pointer; font: 500 var(--ui-body)/1.6 var(--face-ui); }
+:where(.writing details[open] summary) { margin-bottom: 8px; }
+
+/* The lede: the whole paper in a sentence or two, first. */
+:where(.writing .lede) { margin: 0 0 1.2em; color: var(--ink-2); font-size: var(--read-lede); line-height: 1.6; }
+/* An aside the reader should not miss; an ask is something only the editor can settle, so it is the one cobalt. */
+:where(.writing .note) { margin: 1.2em 0; padding: 14px 18px; border-left: 3px solid var(--line-strong); border-radius: var(--radius-mark); background: var(--sunk); font: 400 var(--ui-title)/1.6 var(--face-ui); }
+:where(.writing .ask) { margin: 1.2em 0; padding: 14px 18px; border: 1px solid var(--waiting-line); border-radius: var(--radius-control); background: var(--waiting-soft); font: 400 var(--ui-title)/1.6 var(--face-ui); }
+:where(.writing .note > :last-child), :where(.writing .ask > :last-child), :where(.writing .card > :last-child) { margin-bottom: 0; }
+:where(.writing .note > b:first-child), :where(.writing .ask > b:first-child) { display: block; margin-bottom: 4px; font-weight: 600; }
+:where(.writing .ask > b:first-child) { color: var(--waiting); }
+
+/* Side by side: today and wanted, or any set of options. */
+:where(.writing .compare), :where(.writing .cards), :where(.writing .stats) { display: grid; gap: 16px; margin: 20px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+:where(.writing .card), :where(.writing .before), :where(.writing .after) { padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); font: 400 var(--ui-title)/1.55 var(--face-ui); }
+:where(.writing .card h3), :where(.writing .before h3), :where(.writing .after h3) { margin: 0 0 8px; }
+:where(.writing .before) { box-shadow: inset 0 3px 0 var(--event); }
+:where(.writing .after) { box-shadow: inset 0 3px 0 var(--done); }
+:where(.writing .before h3) { color: var(--event); }
+:where(.writing .after h3) { color: var(--done); }
+
+/* Steps: the ordered slices of a plan, each a numbered card. */
+:where(.writing .steps) { margin: 20px 0; padding: 0; list-style: none; counter-reset: step; }
+:where(.writing .steps > li) { position: relative; margin: 0 0 12px; padding: 16px 20px 16px 64px; border: 1px solid var(--line); border-radius: var(--radius-card); font: 400 var(--ui-title)/1.55 var(--face-ui); counter-increment: step; }
+:where(.writing .steps > li)::before { content: counter(step); position: absolute; left: 20px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--sunk); text-align: center; font: 600 var(--ui-small)/28px var(--face-ui); color: var(--ink-2); }
+:where(.writing .steps > li > b:first-child) { display: block; margin-bottom: 4px; font-weight: 600; }
+
+/* Numbers that tell the story at a glance. */
+:where(.writing .stat) { padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius-card); font: 400 var(--ui-small)/1.5 var(--face-ui); color: var(--ink-3); }
+:where(.writing .stat b) { display: block; color: var(--ink); font-family: var(--face-title); font-weight: var(--title-weight); font-size: var(--title-figure); line-height: 1.1; font-variant-numeric: tabular-nums; }
+:where(.writing .tag) { display: inline-block; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); font: 500 var(--ui-meta)/1.6 var(--face-ui); color: var(--ink-2); vertical-align: 1px; }
+
+/* A screen mockup: a quiet window with a bar, so a drawing reads as the product, not as the paper. */
+:where(.writing .screen) { overflow: hidden; padding: 0; background: var(--surface); box-shadow: var(--shadow); }
+:where(.writing .screen)::before { content: ''; display: block; height: 28px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+:where(.writing .screen > :not(figcaption)) { margin: 20px; }
+:where(.writing .screen figcaption) { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); }
+
+@media print {
+  :where(.writing pre), :where(.writing figure), :where(.writing .card), :where(.writing .steps > li) { break-inside: avoid; }
+}

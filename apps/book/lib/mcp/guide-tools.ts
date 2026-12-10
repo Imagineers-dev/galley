@@ -7,6 +7,9 @@ import { PAPER_GUIDE } from './paper-guide';
 import { SORTING_GUIDE } from '../sorting/sorting-guide';
 import { CHANGES, METHOD } from './method';
 import { run } from './run';
+import { TEMPLATE_KINDS, TEMPLATES } from './templates';
+
+const GUIDES = { papers: PAPER_GUIDE, diagrams: DIAGRAM_GUIDE, sorting: SORTING_GUIDE };
 
 const parts = (v: string) => v.split('.').map((n) => Number.parseInt(n, 10) || 0);
 
@@ -30,11 +33,14 @@ export function registerGuideTools(server: McpServer) {
       description: "Call once at the start of every session: how to work in Galley, from the running server, so it is always this version's method. Name since (the Galley version you last read) to see what changed after it.",
       inputSchema: {
         since: z.string().regex(/^\d+\.\d+\.\d+$/).optional().describe('The Galley version you last read the guide at, e.g. 0.1.0'),
-        topic: z.enum(['papers', 'diagrams', 'sorting']).optional().describe('A craft guide instead of the method: "papers", how to write visual HTML papers for Why, What you\'ll get and How it gets built; "diagrams", how to draw an architecture, a flow or a data model in HTML and SVG; "sorting", how the sorting agent files meetings'),
+        topic: z.enum(['papers', 'diagrams', 'sorting']).optional().describe('A craft guide instead of the method: "papers", how to write for the editor (the words, when to show rather than tell, the house style papers and documents are set in); "diagrams", how to draw an architecture, a flow or a data model in HTML and SVG; "sorting", how the sorting agent files meetings'),
+        template: z.enum(TEMPLATE_KINDS).optional().describe('A template to start from instead of the method: what that kind of writing needs and a whole HTML file in the house style. "intent" (Why), "spec" (What you\'ll get), "plan" (How it gets built), "research", "notes"'),
       },
     },
-    ({ since, topic }) => run(async () => (topic
-      ? { galley: GALLEY_VERSION, topic, guide: topic === 'papers' ? PAPER_GUIDE : topic === 'diagrams' ? DIAGRAM_GUIDE : SORTING_GUIDE }
-      : guide(since))),
+    ({ since, topic, template }) => run(async () => (template
+      ? { galley: GALLEY_VERSION, template, ...TEMPLATES[template] }
+      : topic
+        ? { galley: GALLEY_VERSION, topic, guide: GUIDES[topic] }
+        : guide(since))),
   );
 }

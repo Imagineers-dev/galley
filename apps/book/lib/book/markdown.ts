@@ -3,11 +3,17 @@
 // applied when it is drawn: a link leads only where an agent's link may (lib/book/links.ts) or to an anchor on the
 // page, else it is drawn as plain text; a picture shows only from the book or as an embedded raster figure
 // (paper-figures), else its description is shown. A link that leaves the book opens in a new tab and shows its domain.
-// Raw HTML is never rendered.
+// Code in a fence that names its language is coloured (lib/book/highlight.ts). Raw HTML is never rendered.
 import MarkdownIt from 'markdown-it';
+import { highlight } from './highlight';
 import { linkTarget } from './links';
 
-export const md = new MarkdownIt({ html: false, linkify: true, typographer: true });
+// Code is coloured by its named language (```ts); markdown-it wraps it in <pre><code class="language-ts">.
+export const md = new MarkdownIt({ html: false, linkify: true, typographer: true, highlight: (code, lang) => (lang ? highlight(code, lang) : '') });
+
+// A wide table scrolls inside its own wrapper (the house style's .table), so it never widens the page.
+md.renderer.rules.table_open = () => '<div class="table"><table>\n';
+md.renderer.rules.table_close = () => '</table></div>\n';
 
 const linkAllowed = (href: string) => href.startsWith('#') || linkTarget(href) !== null;
 const pictureAllowed = (src: string) => /^data:image\/(png|jpeg|gif|webp);/i.test(src) || linkTarget(src) !== null;

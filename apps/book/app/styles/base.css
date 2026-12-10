@@ -12,5 +12,7 @@ body {
   -webkit-font-smoothing: antialiased;
   font-kerning: normal;
 }
-a { color: inherit; text-decoration: none; }
+/* No weight, like the house style for writing (writing.css, imported after this), so a link inside writing keeps its
+   underline. */
+:where(a) { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-row); }
