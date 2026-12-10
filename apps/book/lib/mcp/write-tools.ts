@@ -86,16 +86,18 @@ export function registerWriteTools(server: McpServer) {
     }));
 
   server.registerTool('book_write_paper', {
-    description: "Write the Why (intent), What you'll get (spec) or How it gets built (plan) of one piece of work or one feature, for the editor, in plain words. Name work or feature, not both. A work's agents' version is written with book_translate_paper once the editor approves.",
+    description: "Write the Why (intent), What you'll get (spec) or How it gets built (plan) of one piece of work or one feature, for the editor, in plain words. HTML is the default: a self-contained visual page with its own <style> and <svg> (read book_guide topic \"papers\" first, and put the points the editor approves in <p> or <li> elements); pass format: \"markdown\" for plain prose. Name work or feature, not both. A work's agents' version is written with book_translate_paper once the editor approves.",
     inputSchema: {
       book, work: z.string().optional().describe('The piece of work this paper belongs to'), feature: z.string().optional().describe('The feature this paper belongs to'),
-      kind: z.enum(['intent', 'spec', 'plan']), for: z.enum(['editor']), text: z.string().describe('Markdown'),
+      kind: z.enum(['intent', 'spec', 'plan']), for: z.enum(['editor']),
+      format: z.enum(['html', 'markdown']).default('html').describe('html (the default): freeform visual HTML with its own <style> and <svg>; markdown: plain prose'),
+      text: z.string().describe('Freeform HTML (default) or Markdown, at most 256 KB'),
     },
-  }, ({ book: n, work, feature, kind, for: reader, text }, x) =>
+  }, ({ book: n, work, feature, kind, for: reader, format = 'html', text }, x) =>
     run(async () => {
       if (!work === !feature) throw new Refused(['A paper belongs to one piece of work or one feature: name exactly one.']);
       const id = work ? ids.paper(work, kind, reader) : ids.featurePaper(feature as string, kind, reader);
-      return add(n, 'paper', id, as(x, n), { ...(work ? { work } : { feature }), kind, for: reader, text });
+      return add(n, 'paper', id, as(x, n), { ...(work ? { work } : { feature }), kind, for: reader, format, text });
     }));
 
   const decisionFields = {

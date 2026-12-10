@@ -1,9 +1,9 @@
 // What holds a piece of work to the editor's papers: translation coverage, tests, guards, runs and reviews.
 import { type Governing, editorPaperOf, governingPaper } from './governing';
-import { coverage, paragraphs } from './paragraphs';
+import { type Coverage, paperCoverage, paperParagraphs } from './paragraphs';
 import type { Commit, Guard, Review, Run, Test } from './record-types';
 import type { Paper, PaperKind } from './types';
-import { PAPER_KINDS, ids } from './types';
+import { PAPER_KINDS, ids, paperFormat } from './types';
 import { type Current, type Entry, type Latest, entries, entry } from './views';
 
 export type Translation = {
@@ -12,7 +12,7 @@ export type Translation = {
   editor?: Entry<Paper>;
   agents?: Entry<Paper>;
   stale: boolean; // the editor's paper changed after the agents' version was written
-  coverage?: ReturnType<typeof coverage>;
+  coverage?: Coverage;
 };
 
 export function translations(now: Current, workId: string): Translation[] {
@@ -21,7 +21,7 @@ export function translations(now: Current, workId: string): Translation[] {
     const editor = get(editorPaperOf(now, workId, kind));
     const agents = get(now.get(ids.paper(workId, kind, 'agents')));
     const stale = !!(editor && agents && agents.body.against && agents.body.against !== editor.at);
-    return { kind, source: governingPaper(now, workId, kind).source, editor, agents, stale, coverage: editor && agents ? coverage(editor.body.text, agents.body.text) : undefined };
+    return { kind, source: governingPaper(now, workId, kind).source, editor, agents, stale, coverage: editor && agents ? paperCoverage(editor.body, agents.body.text) : undefined };
   });
 }
 
@@ -29,8 +29,9 @@ export function translations(now: Current, workId: string): Translation[] {
 export const briefPapers = (now: Current, workId: string) => translations(now, workId).map((t) => ({
   kind: t.kind,
   source: t.source,
+  format: t.editor ? paperFormat(t.editor.body) : null,
   version: t.editor?.at ?? null,
-  editorLines: t.editor ? paragraphs(t.editor.body.text).map((p) => `¶${p.n} ${p.text}`) : null,
+  editorLines: t.editor ? paperParagraphs(t.editor.body).map((p) => `¶${p.n} ${p.text}`) : null,
   agents: t.agents?.body.text ?? null,
   stale: t.stale,
   ...(t.source === 'feature'
@@ -69,7 +70,7 @@ export type LineRow = { ref: string; kind: PaperKind; n: number; text: string; t
 export function citedLines(now: Current, workId: string, kind: PaperKind, paper: Latest): Set<number> {
   const agents = now.get(ids.paper(workId, kind, 'agents'));
   if (!agents || agents.body.against !== paper.at) return new Set();
-  return new Set(coverage(String(paper.body.text), String(agents.body.text)).covered);
+  return new Set(paperCoverage(paper.body as Paper, String(agents.body.text)).covered);
 }
 
 /** Whether a work following its feature's paper has no translation of the paper's current words. */
@@ -94,7 +95,7 @@ export function lineCoverage(now: Current, workId: string, kinds: PaperKind[] = 
     const paper = editorPaperOf(now, workId, kind);
     if (!paper) continue;
     const cited = paper.body.feature ? citedLines(now, workId, kind, paper) : undefined;
-    for (const p of paragraphs(String(paper.body.text))) {
+    for (const p of paperParagraphs(paper.body as Paper)) {
       if (cited && !cited.has(p.n)) continue;
       const ref = `${kind}¶${p.n}`;
       const proving = tests.filter((t) => t.body.proves.includes(ref));

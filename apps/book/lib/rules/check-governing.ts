@@ -1,10 +1,11 @@
 // The write rules for who holds papers: a feature's own papers, the features that are lists and refuse them, and what
 // a repository or an author reports about a piece of work (a "goes beyond", a review receipt, a watch).
 import { bodyIsPerItem, editorPaperOf, isPerItem } from '../book/governing';
+import { paperParagraphs } from '../book/paragraphs';
 import type { Beyond, Receipt, Watch } from '../book/record-types';
 import { isStudy } from '../book/study';
 import type { Feature, Paper } from '../book/types';
-import { PAPER_KINDS, ids, paperOwner, slugOf } from '../book/types';
+import { PAPER_KINDS, ids, paperFormat, paperOwner, slugOf } from '../book/types';
 import { type Current, paperState } from '../book/views';
 import type { Proposed } from './check';
 import { agentsPaperRefusals } from './check-testing';
@@ -26,6 +27,12 @@ function paperRefusals(now: Current, id: string, paper: Paper): string[] {
   if (held?.kind === 'paper' && paperOwner(held.body as Paper) !== owner) out.push(`${id} already belongs to ${paperOwner(held.body as Paper)}.`);
   if (onFeature && isStudy(now)) out.push('A study book holds no feature papers.');
   if (onFeature && isPerItem(now, owner)) out.push(`"${owner}" is a list: each item carries its own papers, so the feature holds none.`);
+  if (paper.for === 'agents' && paper.format === 'html') {
+    out.push("An agents' paper is written in Markdown, citing the editor's lines like [¶2].");
+  }
+  if (paper.for === 'editor' && paperFormat(paper) === 'html' && paperParagraphs(paper).length === 0) {
+    out.push('An HTML paper puts the points the editor is approving in <p> or <li> elements (and drawings or mockups in <figure> or <svg>), so agents and tests can cite them as ¶1, ¶2….');
+  }
   if (onFeature) {
     if (paper.for === 'agents') out.push('A feature holds only papers written for the editor; agents translate them on each piece of work.');
     return out;

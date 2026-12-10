@@ -5,6 +5,7 @@ import { dayTime } from '../../../lib/book/format';
 import type { Message } from '../../../lib/book/inbox';
 import { href } from '../../../lib/routes';
 import { InboxKeys } from '../inbox-keys';
+import { PaperFrame } from '../paper-frame';
 import { Prose } from '../parts/prose';
 import { Split } from '../parts/sheet';
 import { NeedChip } from './chip';
@@ -24,7 +25,16 @@ function Head({ m }: { m: Message }) {
         <span><b className={styles.who}>{m.from.agent}</b>{on}</span>
         <span className={styles.when}>{dayTime(m.at)} · {m.bookTitle} · <NeedChip needs={m.needs} /></span>
       </div>
-      <div className={styles.body}><Prose text={m.text} dropTitle /></div>
+      <div className={styles.body}>
+        {m.paper?.format === 'html' ? (
+          <>
+            {m.paper.note && <Prose text={m.paper.note} />}
+            <PaperFrame src={href.paperFrame(m.book, m.paper.id, m.paper.at)} title={m.subject} />
+          </>
+        ) : (
+          <Prose text={m.text} dropTitle />
+        )}
+      </div>
     </>
   );
 }

@@ -1,10 +1,11 @@
 // The inbox, as a pure view: everything in one book that waits on a person, shaped like mail. Asks from agents,
 // papers waiting for approval, open questions and what went wrong each become a message with a subject, a sender,
 // where it is filed (inbox, snoozed, answered, archived) and whether it has been read. No store, no I/O.
-import type { Event, Note } from './types';
+import type { Event, Note, PaperFormat } from './types';
 import type { Ask, Mark, Needs, Person, Reply } from './inbox-types';
 import { href } from '../routes';
-import { PAPER_NAMES } from './types';
+import { PAPER_NAMES, paperFormat } from './types';
+import { paperParagraphs } from './paragraphs';
 import { markId } from './inbox-types';
 import type { Motion } from './diary-now';
 import { workStages } from './work-stages';
@@ -35,8 +36,9 @@ export type Message = {
   folder: Folder;
   read: boolean;
   until?: string;
-  /** For a paper: the version shown (its time), which an answer names. */
+  /** For a paper: the version shown (its time), which an answer names, and how it is drawn when HTML. */
   version?: string;
+  paper?: { id: string; format: PaperFormat; at: string; note?: string };
   /** Answered on another page, not here: where to go. */
   answerOn?: { label: string; href: string };
 };
@@ -96,11 +98,17 @@ function drafts(book: string, now: Current): Draft[] {
   for (const r of readingList(now)) {
     const { kind } = r.paper.body;
     const waiting = r.state.status === 'waiting';
+    const format = paperFormat(r.paper.body);
+    const note = waiting ? rewrittenNote(now, r) : '';
+    const text = format === 'html'
+      ? `${note}${paperParagraphs(r.paper.body).slice(0, 3).map((p) => p.text).join('\n\n')}`
+      : `${note}${r.paper.body.text}`;
     out.push({
-      id: r.paper.id, needs: 'approval', subject: `Approve: ${PAPER_NAMES[kind].name} for “${r.title}”`, text: `${waiting ? rewrittenNote(now, r) : ''}${r.paper.body.text}`,
+      id: r.paper.id, needs: 'approval', subject: `Approve: ${PAPER_NAMES[kind].name} for “${r.title}”`, text,
       from: r.work ? fromWork(now, r.work.id, r.paper.by) : { agent: agentName(r.paper.by), feature: r.title }, at: waiting ? r.paper.at : (r.state.at ?? r.paper.at), options: [],
       links: r.work ? workLinks(r.work.id) : [{ label: 'The paper', href: href.featurePaper(book, r.feature.id, kind) }, { label: 'The feature’s story', href: href.feature(book, r.feature.id) }],
       version: r.paper.at,
+      paper: { id: r.paper.id, format, at: r.paper.at, ...(note.trim() ? { note: note.trim() } : {}) },
       answer: waiting ? undefined : { text: r.state.status === 'approved' ? `Approved${r.state.words ? ` · ${r.state.words}` : ''}` : `Changes asked · ${r.state.words ?? ''}`, at: r.state.at ?? r.paper.at },
       answered: !waiting,
     });

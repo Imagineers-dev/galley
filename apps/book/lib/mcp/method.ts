@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.11.0', change: 'Visual HTML papers by default: book_write_paper now writes freeform HTML by default (format: "html", or "markdown" for plain prose), shown in a self-contained sandboxed frame that follows Day and Night. Put the points the editor approves in <p> or <li> elements (numbered ¶1, ¶2… for book_brief, book_translate_paper and book_add_test) and wrap mockups and SVG drawings in <figure> or <svg>. Read book_guide topic "papers" before writing one.' },
   { version: '0.10.0', change: 'Parts and what you are doing now: once a piece\'s How it gets built is approved, declare its parts with book_parts. While you work, say which piece and part you are on, and what you are doing, with book_doing: when you start a part, whenever what you do changes, and at least every ten minutes. Mark each part done with book_part_done and what the editor can try. The editor watches this live on Work in motion.' },
   { version: '0.9.0', change: 'Meetings: calls recorded in Hex arrive in Galley and are sorted into the book they were about, by the editor\'s rules, a sorting agent (book_guide topic "sorting", with a sorting key) or the editor. A meeting is a record with its transcript in the Meetings section; work may begin from one (origin: { meeting, at }). An agent key now reads only the books it names.' },
   { version: '0.8.0', change: 'Diagrams: draw architectures, flows and data models yourself in HTML and SVG (no Mermaid), following book_guide topic "diagrams", and attach them with book_attach diagram: true. The book shows each at the page\'s width, shaped by its viewBox.' },
@@ -93,6 +94,11 @@ The editor follows the work live on Work in motion: which piece each agent is on
 A feature's three papers govern every piece of work under it; each piece writes the agents' version against them
 with \`book_translate_paper\`, citing the editor's lines it serves. Work that does something its feature's papers
 neither ask for nor allow says so with \`book_beyond\` and needs its own What you'll get approved.
+
+Papers for the editor are written in freeform visual HTML by default (\`book_write_paper\`), so you can show
+before-and-after layouts, screen mockups, flows in inline SVG and ordered cards instead of a wall of text; pass
+\`format: "markdown"\` only when plain prose is clearer. Every \`<p>\` and \`<li>\` outside \`<figure>\` and \`<svg>\` is
+numbered \`¶1\`, \`¶2\`… for translations and tests. Read \`book_guide\` with \`topic: "papers"\` before writing one.
 
 ## Promises and proof
 

@@ -8,7 +8,7 @@ import { promiseStatus } from '../book/promise-status';
 import type { BookPromise } from '../book/promise-types';
 import { isStudy } from '../book/study';
 import type { Feature, Paper, Work } from '../book/types';
-import { ids } from '../book/types';
+import { ids, paperFormat } from '../book/types';
 import { type Current, answersFor } from '../book/views';
 import type { Proposed } from './check';
 
@@ -17,7 +17,9 @@ const ownWhatOrHow = (now: Current, workId: string) => now.has(ids.paper(workId,
 function paperRules(now: Current, record: Proposed, paper: Paper): string[] {
   const out: string[] = [];
   const held = now.get(record.id);
-  if (paper.for === 'editor' && held && held.body.text === paper.text) out.push('These are the same words as the current version, so there is nothing new to approve.');
+  if (paper.for === 'editor' && held && held.body.text === paper.text && paperFormat(held.body as Paper) === paperFormat(paper)) {
+    out.push('These are the same words as the current version, so there is nothing new to approve.');
+  }
   if (paper.for === 'agents' && !paper.against) out.push("An agents' paper names the version of the editor's paper it was written from (against).");
   if (paper.for !== 'editor' || paper.work === undefined || held || (paper.kind !== 'spec' && paper.kind !== 'plan')) return out;
   const work = now.get(paper.work)?.body as Work | undefined;

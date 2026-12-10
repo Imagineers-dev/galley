@@ -2,7 +2,9 @@
 // Every paragraph of a editor paper gets a number (¶1, ¶2 …): body paragraphs and list items, not headings or pictures.
 // Every paragraph of an agents' paper must cite at least one of them, as [¶2] or [¶2, ¶5].
 import MarkdownIt from 'markdown-it';
+import { htmlParagraphs } from './html-paper';
 import { md } from './markdown';
+import { type Paper, type PaperFormat, paperFormat } from './types';
 
 /** Reads a paper's paragraphs as written: no smart quotes or dashes, so the lines agents cite are the editor's own
  * characters. Its structure is the same as the renderer's, so ¶ numbers agree with what is drawn. */
@@ -11,7 +13,8 @@ const asWritten = new MarkdownIt({ html: false });
 export type Paragraph = { n: number; text: string };
 
 /** The editor paper's paragraphs in order, numbered from 1. A paragraph that is only a picture is skipped. */
-export function paragraphs(text: string): Paragraph[] {
+export function paragraphs(text: string, format: PaperFormat = 'markdown'): Paragraph[] {
+  if (format === 'html') return htmlParagraphs(text);
   const out: Paragraph[] = [];
   const tokens = asWritten.parse(text, {});
   for (let i = 0; i < tokens.length; i++) {
@@ -23,6 +26,9 @@ export function paragraphs(text: string): Paragraph[] {
   }
   return out;
 }
+
+export const paperParagraphs = (paper: Pick<Paper, 'text' | 'format'>): Paragraph[] =>
+  paragraphs(String(paper.text), paperFormat(paper));
 
 const CITE = /\[¶\s*(\d+(?:\s*,\s*¶?\s*\d+)*)\]/g;
 
@@ -41,8 +47,8 @@ export type Coverage = {
 };
 
 /** How fully an agents' paper covers the editor paper it was written from. */
-export function coverage(editorText: string, agentsText: string): Coverage {
-  const mine = paragraphs(editorText);
+export function coverage(editorText: string, agentsText: string, editorFormat: PaperFormat = 'markdown'): Coverage {
+  const mine = paragraphs(editorText, editorFormat);
   const theirs = paragraphs(agentsText);
   const cited = new Set<number>();
   const uncited: string[] = [];
@@ -55,6 +61,9 @@ export function coverage(editorText: string, agentsText: string): Coverage {
   const covered = [...cited].sort((a, b) => a - b);
   return { total: mine.length, covered, gaps: mine.map((p) => p.n).filter((n) => !cited.has(n)), uncited, unknown: [...unknown].sort((a, b) => a - b) };
 }
+
+export const paperCoverage = (editor: Pick<Paper, 'text' | 'format'>, agentsText: string): Coverage =>
+  coverage(String(editor.text), agentsText, paperFormat(editor));
 
 /** Renders a editor paper with each numbered paragraph marked, so the reader can see ¶ numbers in the margin. */
 export function renderNumbered(text: string, gaps: Set<number> = new Set()): string {

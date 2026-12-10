@@ -1,0 +1,14 @@
+/* An HTML paper sits seamlessly at the width of its column, sized to its own height (--paper-height, reported by the
+   sandboxed bridge) so there is no nested scrollbar. Full screen fills the screen and lets tall papers scroll. */
+.wrap { margin: var(--space-3) 0 var(--space-5); }
+.box {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.box:fullscreen { overflow: auto; border: 0; border-radius: 0; background: var(--page); }
+.frame { display: block; width: 100%; height: calc(var(--paper-height) * 1px); border: 0; }
+.box:fullscreen .frame { height: 100%; }
+.bar { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
+.open { color: var(--link); text-decoration: underline; text-decoration-color: var(--link-line); font: 400 var(--ui-meta)/var(--ui-row) var(--face-ui); }

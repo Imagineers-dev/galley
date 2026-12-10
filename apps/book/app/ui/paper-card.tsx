@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { PAPER_STATUS_WORDS, dayLong } from '../../lib/book/format';
 import type { Paper } from '../../lib/book/types';
-import { type Entry, type PaperState, minutes } from '../../lib/book/views';
+import { type Entry, type PaperState, paperMinutes } from '../../lib/book/views';
 import { Card } from './parts/card';
 import styles from './paper-card.module.css';
 
@@ -21,7 +21,7 @@ export function PaperCard({ name, paper, state, to, absent }: { name: string; pa
       <div className={styles.kind}>{name}</div>
       <div className={state.status === 'waiting' ? styles.stateWaiting : styles.state}>
         {PAPER_STATUS_WORDS[state.status]}
-        {state.at ? ` ${dayLong(state.at)}` : ''} · {minutes(paper.body.text)} min read
+        {state.at ? ` ${dayLong(state.at)}` : ''} · {paperMinutes(paper.body)} min read
       </div>
     </Card>
   );

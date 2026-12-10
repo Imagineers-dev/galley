@@ -2,8 +2,8 @@
 import { notFound } from 'next/navigation';
 import { PAPER_STATUS_WORDS, dayLong } from '../../../../../lib/book/format';
 import type { Feature, Paper } from '../../../../../lib/book/types';
-import { PAPER_NAMES, ids } from '../../../../../lib/book/types';
-import { minutes, paperState, progress } from '../../../../../lib/book/views';
+import { PAPER_NAMES, ids, paperFormat } from '../../../../../lib/book/types';
+import { paperMinutes, paperState, progress } from '../../../../../lib/book/views';
 import { loadBook } from '../../../../../lib/load';
 import { href, kindFromSlug } from '../../../../../lib/routes';
 import { productOnly } from '../../../../../lib/server/product-only';
@@ -12,7 +12,7 @@ import { AnswerBar } from '../../../../ui/answer';
 import { Frame } from '../../../../ui/frame';
 import { Quote } from '../../../../ui/parts/quote';
 import { Eyebrow, Sheet } from '../../../../ui/parts/sheet';
-import { NumberedPaper } from '../../../../ui/translation';
+import { EditorPaper } from '../../../../ui/translation';
 import { ReadingRail } from '../../../../ui/work/reading-rail';
 
 export const dynamic = 'force-dynamic';
@@ -36,19 +36,20 @@ export default async function FeaturePaperPage({ params, searchParams }: {
   const state = paperState(now, paperId);
   const { list, toRead } = progress(now);
   const position = list.findIndex((r) => r.paper.id === paperId) + 1;
-  const text = String(paper.body.text);
+  const body = paper.body as Paper;
+  const text = String(body.text);
   const here = href.featurePaper(book, featureId, kind);
   const trail = [{ label: feature.title, to: href.feature(book, featureId) }, { label: PAPER_NAMES[kind].name }];
 
   return (
-    <Frame book={book} now={now} trail={trail} aside={`${position} of ${list.length} · about ${minutes(text)} min`} rail={<ReadingRail book={book} list={list} open={paperId} />}>
+    <Frame book={book} now={now} trail={trail} aside={`${position} of ${list.length} · about ${paperMinutes(body)} min`} rail={<ReadingRail book={book} list={list} open={paperId} />}>
       <Sheet>
         <Eyebrow as="h1">{feature.title}</Eyebrow>
         <Eyebrow>
           {PAPER_NAMES[kind].name} · {PAPER_NAMES[kind].what.toLowerCase()} · {PAPER_STATUS_WORDS[state.status].toLowerCase()}
           {state.at ? ` ${dayLong(state.at)}` : ''}
         </Eyebrow>
-        <NumberedPaper text={text} gaps={[]} />
+        <EditorPaper book={book} paperId={paperId} paperAt={paper.at} title={`${feature.title} · ${PAPER_NAMES[kind].name}`} text={text} format={paperFormat(body)} gaps={[]} />
         {state.words && <Quote text={state.words} who="You, with your answer" />}
       </Sheet>
       <AnswerBar

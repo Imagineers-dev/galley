@@ -1,6 +1,7 @@
 // Pure views over a book's records: no store, no I/O. Everything the website and agents read comes from here.
-import type { Approval, BookRecord, Decision, Event, Feature, Link, Note, Paper, PaperKind, Work } from './types';
-import { PAPER_KINDS, ids } from './types';
+import type { Approval, BookRecord, Decision, Event, Feature, Link, Note, Paper, PaperFormat, PaperKind, Work } from './types';
+import { PAPER_KINDS, ids, paperFormat } from './types';
+import { htmlWordCount } from './html-paper';
 import { inOrder, orderId } from './order';
 
 /**
@@ -160,6 +161,9 @@ export function notesOf(now: Current, workId: string) {
 
 export const linksOf = (now: Current, id: string) => entries<Link>(now, 'link').filter((l) => l.body.from === id || l.body.to === id);
 
-export function minutes(text: string): number {
-  return Math.max(1, Math.round(text.split(/\s+/).length / 230));
+export function minutes(text: string, format: PaperFormat = 'markdown'): number {
+  const count = format === 'html' ? htmlWordCount(text) : text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(count / 230));
 }
+
+export const paperMinutes = (paper: Pick<Paper, 'text' | 'format'>): number => minutes(String(paper.text), paperFormat(paper));

@@ -49,6 +49,8 @@ export const href = {
   /** A paper's page, whichever kind of owner it has. */
   paperOf: (book: string, paper: PaperOwner & { kind: PaperKind }) =>
     (paper.work !== undefined ? href.paper(book, paperOwner(paper), paper.kind) : href.featurePaper(book, paperOwner(paper), paper.kind)),
+  /** An HTML paper's sandboxed frame, pinned to the exact version (`at`) the page offers for approval. */
+  paperFrame: (book: string, paperId: string, at: string) => `/${book}/paper-frame/${after(paperId)}${query({ v: at })}`,
   promises: (book: string, featureId: string) => `/${book}/promises/${after(featureId)}`,
   /** An asset's page: slides, a document, any attached file. */
   asset: (book: string, id: string) => `/${book}/asset/${after(id)}`,

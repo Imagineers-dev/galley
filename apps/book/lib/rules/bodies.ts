@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { linkTarget } from '../book/links';
 import { ORDER_LISTS } from '../book/order';
 import { STUDY } from '../book/study-types';
+import { PAPER_TEXT_LIMIT } from '../book/types';
 import { agendaBodies } from './bodies-agenda';
 import { assetBodies } from './bodies-assets';
 import { meetingBodies } from './bodies-meetings';
@@ -69,7 +70,15 @@ export const bodies = {
     .strict(),
   event: z.object({ feature: text, title: text, on: day, text, breaks: promiseBreaks.optional(), noPromiseYet: z.literal(true).optional() }).strict(),
   paper: z
-    .object({ work: text.optional(), feature: text.optional(), kind: z.enum(['intent', 'spec', 'plan']), for: z.enum(['editor', 'agents']), text, against: z.string().optional() })
+    .object({
+      work: text.optional(),
+      feature: text.optional(),
+      kind: z.enum(['intent', 'spec', 'plan']),
+      for: z.enum(['editor', 'agents']),
+      format: z.enum(['html', 'markdown']).optional(),
+      text: text.refine((s) => Buffer.byteLength(s, 'utf8') <= PAPER_TEXT_LIMIT, 'a paper is at most 256 KB; draw diagrams and mockups in SVG and HTML rather than embedding large images'),
+      against: z.string().optional(),
+    })
     .strict()
     .refine((p) => (p.work === undefined) !== (p.feature === undefined), 'a paper belongs to one piece of work or one feature'),
   decision: z

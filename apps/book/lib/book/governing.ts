@@ -1,6 +1,6 @@
 // Which papers govern a piece of work: its own, its feature's, or none. Pure. The book's translations, tests and pages
 // read it; the repository's gates do not yet.
-import { coverage } from './paragraphs';
+import { paperCoverage } from './paragraphs';
 import type { Beyond } from './record-types';
 import type { Feature, Paper, PaperKind, Work } from './types';
 import { PAPER_KINDS, ids } from './types';
@@ -71,7 +71,7 @@ function isCovered(now: Current, workId: string): boolean {
     const paper = editorPaperOf(now, workId, kind);
     const agents = now.get(ids.paper(workId, kind, 'agents'));
     if (!paper || !agents || agents.body.against !== paper.at) return false;
-    const { uncited, unknown } = coverage(String(paper.body.text), String(agents.body.text));
+    const { uncited, unknown } = paperCoverage(paper.body as Paper, String(agents.body.text));
     return uncited.length === 0 && unknown.length === 0;
   });
 }

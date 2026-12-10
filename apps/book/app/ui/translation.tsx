@@ -2,17 +2,25 @@
 // a coverage meter, gaps named, and a warning when the editor's paper changed after the agents' version was written.
 import type { CSSProperties } from 'react';
 import { coverage, renderCited, renderNumbered } from '../../lib/book/paragraphs';
+import { type PaperFormat, paperFormat } from '../../lib/book/types';
+import { href } from '../../lib/routes';
+import { PaperFrame } from './paper-frame';
 import { Prose } from './parts/prose';
 import { Label } from './parts/section';
 import { StatusPill } from './parts/status';
 import { Meta, TextLink } from './parts/text';
 import styles from './translation.module.css';
 
-export const NumberedPaper = ({ text, gaps }: { text: string; gaps: number[] }) => <Prose html={renderNumbered(text, new Set(gaps))} numbered />;
+export function EditorPaper({ book, paperId, paperAt, title, text, format, gaps }: {
+  book: string; paperId: string; paperAt: string; title: string; text: string; format?: PaperFormat; gaps: number[];
+}) {
+  if (paperFormat({ format }) === 'html') return <PaperFrame src={href.paperFrame(book, paperId, paperAt)} title={title} />;
+  return <Prose html={renderNumbered(text, new Set(gaps))} numbered />;
+}
 
-export function AgentsVersion({ editorText, agentsText, stale, approved, here, partial = false }: {
+export function AgentsVersion({ editorText, editorFormat = 'markdown', agentsText, stale, approved, here, partial = false }: {
   /** partial: a feature's paper, of which a piece of work takes on only some lines, so the others are not gaps. */
-  editorText: string; agentsText?: string; stale: boolean; approved: boolean; here: string; partial?: boolean;
+  editorText: string; editorFormat?: PaperFormat; agentsText?: string; stale: boolean; approved: boolean; here: string; partial?: boolean;
 }) {
   if (!agentsText) {
     return (
@@ -22,7 +30,7 @@ export function AgentsVersion({ editorText, agentsText, stale, approved, here, p
       </section>
     );
   }
-  const c = coverage(editorText, agentsText);
+  const c = coverage(editorText, agentsText, editorFormat);
   const share = c.total ? Math.round((c.covered.length / c.total) * 100) : 0;
   return (
     <section className={styles.panel}>

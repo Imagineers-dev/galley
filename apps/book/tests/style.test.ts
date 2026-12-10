@@ -7,8 +7,8 @@ import { dirname, join } from 'node:path';
 import { filesUnder, read, stylesheets, withoutComments } from './helpers/source';
 
 const CLIENT = [
-  'app/error.tsx', 'app/ui/asset/slide-frame.tsx', 'app/ui/inbox-keys.tsx', 'app/ui/lesson/video.tsx', 'app/ui/motion/heard-ago.tsx', 'app/ui/shell/book-switcher.tsx',
-  'app/ui/shell/live-refresh.tsx', 'app/ui/shell/nav-item.tsx', 'app/ui/shell/nav-sync.tsx', 'app/ui/shell/sidebar-toggle.tsx',
+  'app/error.tsx', 'app/ui/asset/slide-frame.tsx', 'app/ui/inbox-keys.tsx', 'app/ui/lesson/video.tsx', 'app/ui/motion/heard-ago.tsx', 'app/ui/paper-frame.tsx',
+  'app/ui/shell/book-switcher.tsx', 'app/ui/shell/live-refresh.tsx', 'app/ui/shell/nav-item.tsx', 'app/ui/shell/nav-sync.tsx', 'app/ui/shell/sidebar-toggle.tsx',
 ];
 
 const code = () => filesUnder('app', (p) => /\.tsx?$/.test(p)).concat(filesUnder('lib', (p) => p.endsWith('.ts')));

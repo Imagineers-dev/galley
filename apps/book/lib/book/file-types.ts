@@ -40,6 +40,14 @@ export function typeOf(name: string, bytes: Uint8Array): string {
 /** The sandbox a page-like file runs in, as frame tokens: its scripts and presenting, never the book's origin. */
 export const SANDBOX_TOKENS = 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals';
 
+/** An HTML paper opens automatically on paper pages and in the inbox, so it gets no modals and no network calls. */
+export const PAPER_SANDBOX_TOKENS = 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-presentation';
+export const PAPER_FRAME_CSP = [
+  "default-src 'none'", "script-src 'unsafe-inline'", "style-src 'unsafe-inline'", 'img-src data: blob:',
+  'media-src data: blob:', 'font-src data:', "connect-src 'none'", "form-action 'none'", "base-uri 'none'",
+  `sandbox ${PAPER_SANDBOX_TOKENS}`, "frame-ancestors 'self'",
+].join('; ');
+
 /** Types that can run script when opened as a page: they are served inside a sandbox, with no access to the book. */
 export const runsScript = (type: string) => type === 'text/html' || type === 'image/svg+xml';
 

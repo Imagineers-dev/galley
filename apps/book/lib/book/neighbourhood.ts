@@ -1,6 +1,6 @@
 // What an agent reads before working on a piece of work: where it came from, what it touches, what was decided and tried.
 import { workPapers } from './governing';
-import type { Origin, Work } from './types';
+import { type Origin, type Work, paperFormat } from './types';
 import { type Current, notesOf, titleOf } from './views';
 
 export function neighbourhood(now: Current, workId: string) {
@@ -29,7 +29,14 @@ export function neighbourhood(now: Current, workId: string) {
     originChain,
     papers: workPapers(now, workId)
       .filter((p) => p.editor || p.agents)
-      .map((p) => ({ kind: p.kind, forEditor: p.editor?.body.text ?? null, forAgents: p.agents?.body.text ?? null, editor: p.state.status, ...(p.source === 'feature' ? { source: p.source } : {}) })),
+      .map((p) => ({
+        kind: p.kind,
+        ...(p.editor && paperFormat(p.editor.body) === 'html' ? { format: 'html' as const } : {}),
+        forEditor: p.editor?.body.text ?? null,
+        forAgents: p.agents?.body.text ?? null,
+        editor: p.state.status,
+        ...(p.source === 'feature' ? { source: p.source } : {}),
+      })),
     decisions: notes.decisions.map((d) => ({ id: d.id, ...d.body, replaced: notes.replaced.has(d.id) })),
     findings: notes.findings.map((f) => ({ id: f.id, text: f.body.text })),
     openQuestions: notes.questions.map((q) => ({ id: q.id, text: q.body.text })),

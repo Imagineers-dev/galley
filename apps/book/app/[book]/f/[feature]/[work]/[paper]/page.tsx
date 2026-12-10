@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
-import type { Work } from '../../../../../../lib/book/types';
-import { PAPER_NAMES, ids } from '../../../../../../lib/book/types';
+import type { Paper, Work } from '../../../../../../lib/book/types';
+import { PAPER_NAMES, ids, paperFormat } from '../../../../../../lib/book/types';
 import { governingPaper } from '../../../../../../lib/book/governing';
-import { minutes, paperState, progress, titleOf } from '../../../../../../lib/book/views';
+import { paperMinutes, paperState, progress, titleOf } from '../../../../../../lib/book/views';
 import { loadBook } from '../../../../../../lib/load';
 import { productOnly } from '../../../../../../lib/server/product-only';
 import { href, kindFromSlug } from '../../../../../../lib/routes';
@@ -15,8 +15,8 @@ import { Eyebrow, Sheet } from '../../../../../ui/parts/sheet';
 import { Meta, TextLink } from '../../../../../ui/parts/text';
 import { ReadingRail } from '../../../../../ui/work/reading-rail';
 import { Pager, WorkTabs } from '../../../../../ui/work-tabs';
-import { AgentsVersion, NumberedPaper } from '../../../../../ui/translation';
-import { coverage } from '../../../../../../lib/book/paragraphs';
+import { AgentsVersion, EditorPaper } from '../../../../../ui/translation';
+import { paperCoverage } from '../../../../../../lib/book/paragraphs';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +43,9 @@ export default async function PaperPage({ params, searchParams }: {
   const { list, toRead } = progress(now);
   const position = list.findIndex((r) => r.paper.id === paperId) + 1;
   const next = toRead.find((r) => r.paper.id !== paperId);
-  const text = String(paper.body.text);
+  const body = paper.body as Paper;
+  const format = paperFormat(body);
+  const text = String(body.text);
 
   const trail = [
     { label: titleOf(now, work.feature), to: href.feature(book, work.feature) },
@@ -53,7 +55,7 @@ export default async function PaperPage({ params, searchParams }: {
   const rail = <ReadingRail book={book} list={list} open={paperId} />;
 
   return (
-    <Frame book={book} now={now} trail={trail} aside={`${position} of ${list.length} · about ${minutes(text)} min`} rail={rail}>
+    <Frame book={book} now={now} trail={trail} aside={`${position} of ${list.length} · about ${paperMinutes(body)} min`} rail={rail}>
       <Sheet>
         <Eyebrow as="h1">{work.title}</Eyebrow>
         <WorkTabs book={book} now={now} workId={workId} on={kind} />
@@ -62,11 +64,20 @@ export default async function PaperPage({ params, searchParams }: {
           {state.at ? ` ${dayLong(state.at)}` : ''}
         </Eyebrow>
         {fromFeature && <Meta>This work follows the {PAPER_NAMES[kind].name} of <TextLink href={href.featurePaper(book, work.feature, kind)}>{titleOf(now, work.feature)}</TextLink>. You answer it there.</Meta>}
-        <NumberedPaper text={text} gaps={agents && !fromFeature ? coverage(text, String(agents.body.text)).gaps : []} />
+        <EditorPaper
+          book={book}
+          paperId={paperId}
+          paperAt={paper.at}
+          title={`${work.title} · ${PAPER_NAMES[kind].name}`}
+          text={text}
+          format={format}
+          gaps={agents && !fromFeature ? paperCoverage(body, String(agents.body.text)).gaps : []}
+        />
         {state.words && <Quote text={state.words} who="You, with your answer" />}
         <Pager book={book} now={now} workId={workId} on={kind} />
         <AgentsVersion
           editorText={text}
+          editorFormat={format}
           agentsText={agents ? String(agents.body.text) : undefined}
           stale={!!(agents?.body.against && agents.body.against !== paper.at)}
           approved={state.status === 'approved'}

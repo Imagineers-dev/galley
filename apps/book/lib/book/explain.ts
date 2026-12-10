@@ -2,14 +2,16 @@
 import type { Proof, Release, Risk } from './oversight-types';
 import { editorPaperOf } from './governing';
 import { lessonsFor } from './lessons';
+import { paragraphs } from './paragraphs';
 import { proofsOf } from './proof';
-import type { Decision, Feature, Work } from './types';
+import { type Decision, type Feature, type Paper, type PaperFormat, type Work, paperFormat } from './types';
 import type { Ask } from './inbox-types';
 import { type Current, type Entry, entries, featureTree, flatten, standingNotes, storyOf } from './views';
 
 /** The first paragraph under the paper's first heading: the problem, in the editor's terms. */
-export function firstParagraph(text: string | undefined): string | null {
+export function firstParagraph(text: string | undefined, format: PaperFormat = 'markdown'): string | null {
   if (!text) return null;
+  if (format === 'html') return paragraphs(text, 'html')[0]?.text ?? null;
   const para = text.split(/\n\s*\n/).map((p) => p.trim()).find((p) => p && !p.startsWith('#') && !p.startsWith('>'));
   return para ? para.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') : null;
 }
@@ -40,7 +42,10 @@ export function explain(now: Current, featureId: string): Explained | null {
   return {
     feature: node,
     parts: node.children,
-    story: works.map((work) => ({ work, why: firstParagraph(editorPaperOf(now, work.id, 'intent')?.body.text as string | undefined), proofs: proofsOf(now, work.id) })),
+    story: works.map((work) => {
+      const intent = editorPaperOf(now, work.id, 'intent');
+      return { work, why: intent ? firstParagraph(intent.body.text as string | undefined, paperFormat(intent.body as Paper)) : null, proofs: proofsOf(now, work.id) };
+    }),
     decisions: entries<Decision>(now, 'decision').filter((d) => workIds.has(d.body.work)),
     open,
     risks: entries<Risk>(now, 'risk').filter((r) => r.body.work && workIds.has(r.body.work)),

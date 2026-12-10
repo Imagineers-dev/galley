@@ -117,11 +117,16 @@ export type Work = {
 /** Something that happened. A bug names the promises it broke, or says no promise covered it. */
 export type Event = { feature: string; title: string; on: string; text: string; breaks?: PromiseBreak[]; noPromiseYet?: true };
 export type PaperKind = 'intent' | 'spec' | 'plan';
+export type PaperFormat = 'html' | 'markdown';
 export type Reader = 'editor' | 'agents';
 /** What a paper belongs to: one piece of work, or one feature. */
 export type PaperOwner = { work: string; feature?: never } | { feature: string; work?: never };
-/** A paper. An agents' paper records the version of the editor's paper it was written from (against). */
-export type Paper = PaperOwner & { kind: PaperKind; for: Reader; text: string; against?: string };
+/** A paper. Earlier records carry no format and read as Markdown; new editor papers default to HTML. */
+export type Paper = PaperOwner & { kind: PaperKind; for: Reader; format?: PaperFormat; text: string; against?: string };
+
+/** At most 256 KB of HTML or Markdown, so reading a book stays fast; drawings and mockups are SVG and HTML, not raster dumps. */
+export const PAPER_TEXT_LIMIT = 256 * 1024;
+export const paperFormat = (paper: { format?: PaperFormat }): PaperFormat => paper.format ?? 'markdown';
 export type { Decision, Option } from './decision-types';
 /** A finding or an open question on a piece of work. `withdrawn`: taken off its work, with why; the book keeps it. */
 export type Note = { work: string; text: string; withdrawn?: Withdrawn };
