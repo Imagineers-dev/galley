@@ -20,7 +20,8 @@ export type Folder = { path: string; name: string; count: number; children: Fold
 
 /**
  * A section's folders, made from the paths its documents name: "market/competitors" makes "market" and
- * "market/competitors" under it. `count` is every document in the folder or beneath it. Sorted by name.
+ * "market/competitors" under it. `count` is every document in the folder or beneath it. Sorted by name, a number
+ * in it read as a number (2 before 10).
  */
 export function folderTree(docs: Entry<Asset>[]): Folder[] {
   const root: Folder = { path: '', name: '', count: 0, children: [] };
@@ -34,7 +35,7 @@ export function folderTree(docs: Entry<Asset>[]): Folder[] {
       at = next;
     }
   }
-  const sort = (list: Folder[]): Folder[] => list.sort((a, b) => a.name.localeCompare(b.name)).map((f) => ({ ...f, children: sort(f.children) }));
+  const sort = (list: Folder[]): Folder[] => list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map((f) => ({ ...f, children: sort(f.children) }));
   return sort(root.children);
 }
 

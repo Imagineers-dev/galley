@@ -14,6 +14,7 @@
 .on, .on:hover { background: var(--canvas-on); color: var(--canvas-on-ink); }
 .primary { font-weight: 500; color: var(--canvas-ink); justify-content: flex-start; gap: 10px; }
 .top { font-weight: 500; color: var(--canvas-ink); }
+.heading { justify-content: flex-start; gap: 6px; }
 .icon { width: 16px; height: 16px; flex: none; color: var(--canvas-ink-3); }
 .on .icon { color: var(--canvas-on-ink); }
 .label { flex: 1; min-width: 0; }

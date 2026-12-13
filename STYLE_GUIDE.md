@@ -91,6 +91,7 @@ Every page of a book sits in one shell, built from small parts in `apps/book/app
 
 - **The canvas** (`--canvas`) fills the window and never scrolls (`AppShell`). The sidebar sits directly on it in light ink, so the white page is the brightest thing on the screen.
 - **One sidebar per book** (`Sidebar`, `NavItem`, `BookSwitcher`, `Count`). Every page of a book, its inbox included, sits in the book's one layout; another book is reached through the book switcher.
+- **The sidebar is one tree** (`NavTree`): a section, its folders at any depth, and the pages in them, each level indented under a hairline. A chevron opens or closes an entry by itself, and the book keeps it as it was left; sections start open. A folder shows its name in words, or the page filed under its name. The page you are on is marked, with everything above it open.
 - **The panel** is the page: a rounded (18px) raised plane with `--panel-shadow`, inset 10px from the window. It scrolls inside itself, so the sidebar and the breadcrumb bar (`Breadcrumbs`, sticky at its top) stay put.
 - **Where you are** is a lighter pill, with no state colour; hover is a faint light wash. Counts keep their state colours.
 - **Day or night** (`ThemeToggle`) is one icon button beside the brand, drawn by the server: the page's colour scheme shows the moon or the sun, so nothing flickers.

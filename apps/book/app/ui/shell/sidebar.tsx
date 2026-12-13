@@ -1,13 +1,13 @@
 // The one sidebar of a book, drawn once by the book's layout. It is given what it shows and reads nothing itself:
-// the brand and day/night; the book you are in, as a switcher; Now (the overview, what waits on you, the work in motion, the diary);
-// the product's chapters and each section's folders, as a tree that opens and closes at every depth (one sibling open
-// at a time, as it was left);
-// each section beside the product (Research, and any the book defines), its title a link to it and its folders and
-// documents as its agent filed them; and keeping watch (sorting meetings, production and the agents). Where you are is marked by the links.
+// the brand and day/night; the book you are in, as a switcher; Now (the overview, what waits on you, the work in
+// motion, the diary); the product and each section beside it (Research, and any the book defines), as one tree that
+// opens and closes at every depth, as it was left; and keeping watch (sorting meetings, production and the agents).
+// Where you are is marked by the links.
 import Link from 'next/link';
 import type { Asset } from '../../../lib/book/asset-types';
-import { type Folder, assetsOn, documentsIn, folderTree } from '../../../lib/book/assets';
-import { folderKey } from '../../../lib/book/nav-open';
+import { assetsOn, documentsIn } from '../../../lib/book/assets';
+import { type NamedFolder, namedFolders } from '../../../lib/book/folders';
+import { folderKey, sectionKey } from '../../../lib/book/nav-open';
 import { sectionsOf } from '../../../lib/book/sections';
 import { formOf } from '../../../lib/book/asset-types';
 import { deliversProduct } from '../../../lib/book/study';
@@ -51,22 +51,36 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
     ),
     children: [...n.children.map(feature), ...assetsOn(now, n.id).map(document)],
   });
-  // A slide deck or document, where it was filed.
-  const document = (a: Entry<Asset>): NavNode => ({
-    key: a.id, label: a.body.title, children: [],
-    row: (
-      <NavItem to={href.asset(book, a.id)}>
-        {a.body.icon ? <BookIcon icon={a.body.icon} place="canvas" /> : <NavIcon name={formOf(a.body) === 'slides' ? 'slides' : 'file'} />}
-        <NavLabel>{a.body.title}</NavLabel>
-      </NavItem>
-    ),
+  // A slide deck or document, where it was filed; `also` is the folder it is the page of.
+  const documentRow = (a: Entry<Asset>, also?: string) => (
+    <NavItem to={href.asset(book, a.id)} also={also}>
+      {a.body.icon ? <BookIcon icon={a.body.icon} place="canvas" /> : <NavIcon name={formOf(a.body) === 'slides' ? 'slides' : 'file'} />}
+      <NavLabel>{a.body.title}</NavLabel>
+    </NavItem>
+  );
+  const document = (a: Entry<Asset>): NavNode => ({ key: a.id, label: a.body.title, children: [], row: documentRow(a) });
+  // A section's folder, at any depth, as its agent made it: the folders inside it, then the documents filed in it. Its
+  // row is its own page when it has one.
+  const folder = (section: string, docs: Entry<Asset>[]) => (f: NamedFolder): NavNode => {
+    const to = href.section(book, section, { folder: f.path });
+    return {
+      key: folderKey(section, f.path), label: f.label,
+      children: [...f.children.map(folder(section, docs)), ...docs.filter((d) => d.body.folder === f.path && d.id !== f.page?.id).map(document)],
+      row: f.page ? documentRow(f.page, to) : <NavItem to={to}><NavIcon name="folder" /><NavLabel>{f.label}</NavLabel></NavItem>,
+    };
+  };
+  const sections: NavNode[] = sectionsOf(now).map((s) => {
+    const docs = documentsIn(now, s.slug);
+    return {
+      key: sectionKey(s.slug), label: s.title,
+      children: [...namedFolders(docs).map(folder(s.slug, docs)), ...docs.filter((d) => !d.body.folder).map(document)],
+      row: <NavItem to={href.section(book, s.slug)} kind="heading"><BookIcon icon={s.icon} place="canvas" /><Label as="h2" tone="canvas" gap="none">{s.title}</Label></NavItem>,
+    };
   });
-  // A section's folder, at any depth, as its agent made it: the folders inside it, then the documents filed in it.
-  const folder = (section: string, docs: Entry<Asset>[]) => (f: Folder): NavNode => ({
-    key: folderKey(section, f.path), label: f.name,
-    children: [...f.children.map(folder(section, docs)), ...docs.filter((d) => d.body.folder === f.path).map(document)],
-    row: <NavItem to={href.section(book, section, { folder: f.path })}><NavLabel>{f.name}</NavLabel></NavItem>,
-  });
+  const product: NavNode = {
+    key: sectionKey('product'), label: words.features, children: featureTree(now).map(feature),
+    row: <div className={styles.heading}><Label as="h2" tone="canvas" gap="none">{words.features}</Label></div>,
+  };
   return (
     <aside className={styles.side} aria-label="The book">
       <div className={styles.brandRow}>
@@ -84,22 +98,9 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
         <NavItem to={href.diary(book)} kind="primary"><NavIcon name="diary" /><NavLabel>Diary</NavLabel></NavItem>
       </nav>
       <NavSync book={book}>
-      <section className={styles.section} aria-label={words.features}>
-        <div className={styles.heading}><Label as="h2" tone="canvas" gap="none">{words.features}</Label></div>
-        <NavTree nodes={featureTree(now).map(feature)} open={open} group="nav" />
-      </section>
-      {sectionsOf(now).map((section) => {
-        const docs = documentsIn(now, section.slug);
-        return (
-          <section key={section.slug} className={styles.section} aria-label={section.title}>
-            <div className={styles.heading}>
-              <Label as="h2" tone="canvas" gap="none"><Link href={href.section(book, section.slug)} className={styles.headingLink}><BookIcon icon={section.icon} place="canvas" />{section.title}</Link></Label>
-            </div>
-            <NavTree open={open} group={`nav>${section.slug}`}
-              nodes={[...folderTree(docs).map(folder(section.slug, docs)), ...docs.filter((d) => !d.body.folder).map(document)]} />
-          </section>
-        );
-      })}
+        {[product, ...sections].map((s) => (
+          <section key={s.key} className={styles.section} aria-label={s.label}><NavTree nodes={[s]} open={open} /></section>
+        ))}
       </NavSync>
       {deliversProduct(now) && (
         <section className={`${styles.section} ${styles.quiet}`} aria-label="Keeping watch">

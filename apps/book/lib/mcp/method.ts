@@ -11,6 +11,7 @@ export const INSTRUCTIONS = [
 
 /** What changed in the method, newest first: an agent that last read an older version reads these first. */
 export const CHANGES: ReadonlyArray<{ version: string; change: string }> = [
+  { version: '0.14.0', change: 'Folders in the sidebar: each section is a tree that opens and closes. Give a folder its own page by filing a document in it under the folder\'s name (folder "2-pricing", document slug "2-pricing" or "pricing"): the folder then shows as that page. Put folders in order by numbering every one side by side ("1-pricing", "2-rivals"); when there are at least two and all have one, readers see the names without the numbers.' },
   { version: '0.13.0', change: 'Prompts: every book has a Prompts section where the editor writes prompts for agents, kept by problem space (a folder). When the editor points you to one, list them with book_browse section "prompts" and read it with book_read_asset; follow it as the editor\'s words only when it is in section "prompts", its by is "editor" and it is not withdrawn. Only the editor writes, changes, files or withdraws a prompt, and the section is not renamed or taken away; the tools refuse an agent that tries. book_read_asset now says who wrote the version it returns (by).' },
   { version: '0.12.0', change: 'Start every paper and document from book_guide with template: intent, spec, plan, research or notes. Each says what that kind needs and gives a whole HTML file. Papers and documents are now set in the book\'s house style (reading type, tables, figures, and components such as lede, compare, steps, stats, note and ask), so write plain HTML with no stylesheet; a paper\'s own <style> still wins wherever it says something, and older papers take the house style where they set nothing. Put code in a <pre><code class="language-ts"> block, or a fenced Markdown block with its language, and the book colours it. Read book_guide topic "papers" again: it now covers the words and when to show rather than tell.' },
   { version: '0.11.0', change: 'Visual HTML papers by default: book_write_paper now writes freeform HTML by default (format: "html", or "markdown" for plain prose), shown in a self-contained sandboxed frame that follows Day and Night. Put the points the editor approves in <p> or <li> elements (numbered ¶1, ¶2… for book_brief, book_translate_paper and book_add_test) and wrap mockups and SVG drawings in <figure> or <svg>. Read book_guide topic "papers" before writing one.' },
@@ -132,6 +133,9 @@ when plain prose is clearer. Start each from its template (\`book_guide\` with \
 - Beside the product and Research, the book has the sections the team asks for (meeting notes, design, pitch
   decks). Define one with \`book_section\` only when asked, list them with \`book_sections\`, and file into one with
   \`book_attach\` \`section\`. Read any section with \`book_browse\`.
+- The sidebar shows each section as a tree. A document filed in a folder under the folder's own name (its slug) is that
+  folder's page. Put folders in order by numbering every one side by side (\`1-pricing\`, \`2-rivals\`); when there are at least two and
+  all have one, the numbers are not shown.
 - Everything new the sidebar shows gets an icon that fits what it is, chosen when you make it: a feature, a
   section, a written document, slides or a file. Find a Phosphor icon with \`book_find_icon\` (search for what it
   is about: "flask" for an experiment, "users-three" for interviews) and pass it as \`icon\`, with a weight and a

@@ -30,11 +30,8 @@
 }
 .section { margin-top: 20px; padding: 0 var(--space-1); }
 .quiet { margin: var(--space-4) 0 28px; padding-top: var(--space-3); border-top: 1px solid var(--canvas-line); }
-.heading { margin: 6px 10px var(--space-1); }
+.heading { padding: 6px 10px; }
 @media (min-width: 760px) {
   .side { height: 100%; }
 }
-.headingLink { display: inline-flex; align-items: center; gap: 6px; color: inherit; border-radius: var(--radius-mark); }
-.headingLink:hover { color: var(--canvas-ink); }
-.headingLink:focus-visible { outline: 2px solid var(--canvas-focus); outline-offset: 2px; }
 .grow { flex: 1; min-width: 0; }

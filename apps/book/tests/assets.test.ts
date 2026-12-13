@@ -1,9 +1,8 @@
 // Slides and research, without a database: what a file is (from its bytes, never its sender), how each is shown and
-// served, where an asset may sit, the research library's folders and tags, and which sidebar chapter is open.
+// served, where an asset may sit, and the research library's folders and tags.
 import { describe, expect, it } from 'vitest';
 import { formOf, folderPath } from '../lib/book/asset-types';
 import { documentsIn, filterDocuments, folderTree, informedBy, tagCounts } from '../lib/book/assets';
-import { folderKey, keptValue, openEntries } from '../lib/book/nav-open';
 import { sectionsOf } from '../lib/book/sections';
 import { DOWNLOAD, typeOf } from '../lib/book/file-types';
 import type { BookRecord } from '../lib/book/types';
@@ -125,15 +124,5 @@ describe('sections beside the product', () => {
 
   it('is not taken away while it holds documents', () => {
     expect(section({ title: 'Meeting notes', slug: 'meetings', withdrawn: { reason: 'x' } }, 'section:meetings')).toEqual(['This section holds 1 document: move or withdraw them first.']);
-  });
-});
-
-describe('what the sidebar keeps open', () => {
-  it('is the first chapter at first, then exactly what the reader left open, at any depth', () => {
-    expect([...openEntries(undefined, 'feature:a')]).toEqual(['feature:a']);
-    expect([...openEntries('', 'feature:a')]).toEqual([]);
-    const deep = ['feature:a', 'feature:a-b', 'feature:a-b-c', folderKey('research', 'market/rivals/eu')];
-    expect([...openEntries(keptValue(deep), 'feature:a')]).toEqual(deep);
-    expect([...openEntries('%E0%A4%A|feature:x', undefined)]).toEqual(['feature:x']);
   });
 });

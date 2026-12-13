@@ -3,7 +3,8 @@
 // and one tag at a time, newest first.
 import { notFound } from 'next/navigation';
 import { PROMPTS, folderPath, tagOf } from '../../../../lib/book/asset-types';
-import { documentsIn, filterDocuments, folderTree, tagCounts } from '../../../../lib/book/assets';
+import { documentsIn, filterDocuments, tagCounts } from '../../../../lib/book/assets';
+import { folderTrail, namedFolders } from '../../../../lib/book/folders';
 import { sectionNamed } from '../../../../lib/book/sections';
 import { loadBook } from '../../../../lib/load';
 import { href } from '../../../../lib/routes';
@@ -36,6 +37,9 @@ export default async function SectionPage({ params, searchParams }: {
   const docs = documentsIn(now, slug);
   const shown = filterDocuments(docs, folder, tag);
   const tags = tagCounts(docs);
+  const folders = namedFolders(docs);
+  const way = folderTrail(folders, folder);
+  const name = way.at(-1)?.label ?? folder?.split('/').at(-1);
   const editor = !asOf && (await isEditor());
   const here = href.section(book, slug, { folder, tag });
   const prompts = slug === PROMPTS;
@@ -43,7 +47,7 @@ export default async function SectionPage({ params, searchParams }: {
   const main = (
     <>
       {tag && <Meta>Tagged {tag} · <TextLink href={href.section(book, slug, { folder })}>every tag</TextLink></Meta>}
-      {shown.length > 0 ? <AssetList book={book} assets={shown} tagged={tag ?? ''} /> : (
+      {shown.length > 0 ? <AssetList book={book} assets={shown} folders={folders} tagged={tag ?? ''} /> : (
         <Meta>{docs.length ? (prompts ? 'No prompt here.' : 'No document here.') : `Nothing in ${section.title} yet.`}</Meta>
       )}
       {editor && prompts && <Section title="Write"><ButtonLink kind="main" href={href.newPrompt(book, { folder })}>Write a prompt</ButtonLink></Section>}
@@ -57,14 +61,14 @@ export default async function SectionPage({ params, searchParams }: {
   );
   const side = (
     <>
-      {folderTree(docs).length > 0 && <Section title={prompts ? 'Problem spaces' : 'Folders'}><FolderTree book={book} section={slug} folders={folderTree(docs)} on={folder} tag={tag} /></Section>}
+      {folders.length > 0 && <Section title={prompts ? 'Problem spaces' : 'Folders'}><FolderTree book={book} section={slug} folders={folders} on={folder} tag={tag} /></Section>}
       {tags.length > 0 && <Section title="Tags"><AssetTags book={book} section={slug} tags={tags.map((t) => t.tag)} on={tag} /></Section>}
     </>
   );
   return (
-    <Frame book={book} now={now} trail={[{ label: section.title, to: folder || tag ? href.section(book, slug) : undefined }, ...(folder ? [{ label: folder }] : [])]}>
+    <Frame book={book} now={now} trail={[{ label: section.title, to: folder || tag ? href.section(book, slug) : undefined }, ...(folder ? [...way.slice(0, -1).map((f) => ({ label: f.label, to: f.page ? href.asset(book, f.page.id) : href.section(book, slug, { folder: f.path }) })), { label: name ?? folder }] : [])]}>
       <Sheet>
-        <PageHead eyebrow={section.title} title={folder ? folder.split('/').at(-1) ?? section.title : <><BookIcon icon={section.icon} place="page" />{section.title}</>} lede={section.about} />
+        <PageHead eyebrow={section.title} title={folder ? name : <><BookIcon icon={section.icon} place="page" />{section.title}</>} lede={section.about} />
         <Split main={main} side={side} sideLabel={prompts ? 'Problem spaces and tags' : 'Folders and tags'} />
       </Sheet>
     </Frame>
