@@ -1,4 +1,4 @@
-// Writing prompts on a throwaway database: the editor's prompt is kept as plain text in its problem space, a second
+// Writing prompts on a throwaway database: the editor's prompt is kept as Markdown in its problem space, a second
 // one with the same name gets its own slug, a new version keeps its place, a save made from an older version is
 // refused, only a prompt is saved over or taken out from the desk, and no agent tool can put words into Prompts.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -26,10 +26,10 @@ beforeAll(async () => {
 afterAll(async () => db?.drop());
 
 describe('the editor writes a prompt', () => {
-  it('keeps it as plain text in its problem space, exactly as written, named by its first line when untitled', async () => {
+  it('keeps it as Markdown in its problem space, exactly as written, named by its first line when untitled', async () => {
     const record = await prompts.writePrompt('shop', { folder: 'Support bot', text: 'List the dimensions.\r\n\r\n  - keep {{this}}\n' });
     expect(record).toMatchObject({ id: 'asset:support-bot-list-the-dimensions', by: 'editor' });
-    expect(body(record)).toMatchObject({ title: 'List the dimensions.', section: 'prompts', folder: 'support-bot', file: { type: 'text/plain', name: 'support-bot-list-the-dimensions.txt' } });
+    expect(body(record)).toMatchObject({ title: 'List the dimensions.', section: 'prompts', folder: 'support-bot', file: { type: 'text/markdown', name: 'support-bot-list-the-dimensions.md' } });
     const { hash, size } = body(record).file;
     expect((await files.readRange('shop', hash, size))?.toString()).toBe('List the dimensions.\n\n  - keep {{this}}\n');
   });

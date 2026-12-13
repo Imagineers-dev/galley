@@ -1,4 +1,4 @@
-// The editor writes a prompt: a new one in a problem space, or a new version of one, as plain text in the Prompts
+// The editor writes a prompt: a new one in a problem space, or a new version of one, as Markdown in the Prompts
 // section. Like every file it goes through attach (lib/attach.ts); the rules keep Prompts the editor's own
 // (lib/rules/bodies-assets.ts).
 import { attach, withdrawAsset } from './attach';
@@ -30,7 +30,7 @@ export async function writePrompt(book: string, given: PromptWriting): Promise<B
   const slug = given.asset ? undefined : promptSlug(folder, title, (s) => now.some((r) => r.id === ids.asset(s)));
   return attach(book, 'editor', {
     asset: given.asset, base: given.base, title, slug, place: { section: PROMPTS, folder },
-    file: { name: `${slug ?? given.asset?.slice('asset:'.length) ?? 'prompt'}.txt`, bytes },
+    file: { name: `${slug ?? given.asset?.slice('asset:'.length) ?? 'prompt'}.md`, bytes },
   });
 }
 

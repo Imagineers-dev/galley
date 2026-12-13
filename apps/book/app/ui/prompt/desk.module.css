@@ -1,40 +1,39 @@
-/* The desk where the editor writes a prompt: three fields with no boxes (the problem space, the title, the prompt),
-   set like a page of the book, so nothing sits between the writer and the words. The text grows with what is written. */
-.desk { display: grid; gap: var(--space-3); }
-.space { width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink-3); font: 500 var(--ui-meta)/1.4 var(--face-ui); }
+/* The desk where the editor writes a prompt: one column at the reading measure, in the middle of the page, with
+   nothing around the words. A quiet line on top says where the words stand; the title and the prompt have no boxes. */
+.desk { display: grid; gap: var(--space-3); max-width: var(--read-measure); margin: var(--space-5) auto 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 32px; margin-bottom: var(--space-5); }
+.grow { flex: 1 1 140px; }
+.space { width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink-3); font: 500 var(--ui-small)/1.4 var(--face-ui); }
+.state { color: var(--ink-3); font: 400 var(--ui-small)/1.4 var(--face-ui); }
+.failed { color: var(--event); font: 400 var(--ui-small)/1.4 var(--face-ui); }
 .title {
   composes: titleFace from '../parts/type.module.css';
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: var(--title-page); line-height: 1.1;
-  letter-spacing: -.015em;
-}
-.text {
   display: block;
   width: 100%;
-  max-width: var(--read-measure);
-  min-height: 50vh;
-  margin-top: var(--space-3);
   padding: 0;
   border: 0;
+  outline: none;
   background: transparent;
   color: var(--ink);
-  font: var(--read-weight) var(--read-size)/var(--read-leading) var(--face-read);
-  letter-spacing: var(--read-track);
+  font-size: var(--title-page); line-height: 1.15;
+  letter-spacing: -.015em;
   resize: none;
   field-sizing: content;
 }
-.space::placeholder, .title::placeholder, .text::placeholder { color: var(--ink-3); opacity: 1; }
-/* Beside the writing: where the words stand, what to do with them, and where a new prompt may start. */
-.tools { display: grid; gap: var(--space-3); }
-.state { margin: 0; color: var(--ink-2); font: 400 var(--ui-small)/1.5 var(--face-ui); }
-.starts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.start { display: block; color: var(--ink); font: 500 var(--ui-body)/var(--ui-row) var(--face-ui); }
-.start:hover { text-decoration: underline; text-decoration-color: var(--link-line); }
-.startAbout { display: block; color: var(--ink-3); font: 400 var(--ui-small)/1.45 var(--face-ui); }
+.space::placeholder, .title::placeholder { color: var(--line-strong); opacity: 1; }
+/* The page of writing: the house style for writing sets its blocks; the cursor says where you are. */
+.page { min-height: 50vh; padding-bottom: 30vh; outline: none; }
+.page :global(p.is-editor-empty:first-child)::before { content: attr(data-placeholder); float: left; height: 0; color: var(--line-strong); pointer-events: none; }
+.page :global(li > p), .page :global(li > div > p) { margin: 0; }
+.page :global(ul[data-type="taskList"]) { padding-left: 0; list-style: none; }
+.page :global(ul[data-type="taskList"] > li) { display: flex; gap: var(--space-3); }
+.page :global(ul[data-type="taskList"] > li > div) { flex: 1; min-width: 0; }
+.page :global(ul[data-type="taskList"] > li > label) { flex: none; }
+/* A {{variable}}: still plain text in the prompt, marked here so every place to fill in is seen at a glance. */
+.variable { padding: 1px 2px; border-radius: var(--radius-mark); background: var(--words-soft); color: var(--words); }
+.starts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--ink-3); font: 400 var(--ui-small)/1.4 var(--face-ui); }
+/* Under the desk, for a prompt in the book: when it was written, and taking it out. */
+.under { max-width: var(--read-measure); margin: 0 auto; }
 @media (max-width: 759px) {
   .title { font-size: var(--title-page-compact); }
 }

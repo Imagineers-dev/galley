@@ -37,8 +37,10 @@ export type Asset = {
 /** The section every book has, unless it is taken away: where a product's research is filed. */
 export const RESEARCH = 'research';
 
-/** The section every book has for the editor's prompts: plain text only the editor writes (lib/book/prompts.ts). */
+/** The section every book has for the editor's prompts, which only the editor writes (lib/book/prompts.ts). */
 export const PROMPTS = 'prompts';
+/** What a prompt's file may be: Markdown, as the desk writes it, or plain text. */
+export const PROMPT_TYPES = ['text/markdown', 'text/plain'];
 
 /** The section an asset is filed in, or undefined for an asset on a feature. */
 export const sectionOf = (asset: Pick<Asset, 'section' | 'folder'>): string | undefined =>
@@ -51,7 +53,7 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export type AssetForm = 'prompt' | 'written' | 'diagram' | 'slides' | 'page' | 'markdown' | 'image' | 'pdf' | 'video' | 'audio' | 'text' | 'file';
 
 export function formOf(asset: Pick<Asset, 'file' | 'slides' | 'written' | 'diagram' | 'section' | 'folder'>): AssetForm {
-  if (sectionOf(asset) === PROMPTS && asset.file.type === 'text/plain') return 'prompt';
+  if (sectionOf(asset) === PROMPTS && PROMPT_TYPES.includes(asset.file.type)) return 'prompt';
   if (asset.written) return 'written';
   if (asset.diagram) return 'diagram';
   const type = asset.file.type.split(';')[0].trim().toLowerCase();

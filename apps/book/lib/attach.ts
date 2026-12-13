@@ -12,6 +12,13 @@ import { putFile, readRange } from './store/files';
 import { readCurrent } from './store/records';
 import { Refused, writeFrom } from './write';
 
+/** A change made from a version the book has since moved on from: refused, so the newer one is never saved over. */
+export class Moved extends Refused {
+  constructor() {
+    super(['This changed in the book after you opened it, so it was not saved over the newer version.']);
+  }
+}
+
 /** Where an asset sits: on a feature, or in a section's folder with its tags and the features it informs. */
 export type Placing = { feature?: string; section?: string; folder?: string; tags?: string[]; informs?: string[] };
 
@@ -74,7 +81,7 @@ export async function attach(book: string, by: string, a: Attaching): Promise<Bo
     if (a.asset && old?.kind !== 'asset') throw new Refused([`No asset "${a.asset}" in this book.`]);
     const was = (old?.body ?? {}) as Partial<Asset>;
     if (was.withdrawn) throw new Refused(['This asset was withdrawn; attach the file again under a new slug.']);
-    if (a.base && old && old.at !== a.base) throw new Refused(['This changed in the book after you opened it, so it was not saved over the newer version.']);
+    if (a.base && old && old.at !== a.base) throw new Moved();
     if ((a.place?.tags || a.place?.informs) && !inSection(was, a.place)) throw new Refused(['Tags and informs are for documents filed in a section.']);
     const title = a.title ?? was.title;
     if (!title) throw new Refused(['An asset has a title.']);

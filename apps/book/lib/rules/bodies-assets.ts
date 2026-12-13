@@ -1,7 +1,7 @@
 // The shapes of an asset record (lib/book/asset-types.ts) and a section record (lib/book/sections.ts), and the rules
 // for writing them. Refusals are read by agents.
 import { z } from 'zod';
-import { type Asset, MAX_FILE_BYTES, PROMPTS, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from '../book/asset-types';
+import { type Asset, MAX_FILE_BYTES, PROMPTS, PROMPT_TYPES, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from '../book/asset-types';
 import { documentsIn } from '../book/assets';
 import { ASPECT_LIMITS } from '../book/diagram';
 import { icon } from './bodies-icon';
@@ -63,7 +63,7 @@ function promptRefusals(now: Current, id: string, body: Asset, by: string): stri
   const into = sectionOf(body) === PROMPTS;
   if (!into && !(was && sectionOf(was) === PROMPTS)) return [];
   if (by !== 'editor') return ['Prompts are the editor\'s own words: only the editor writes, changes or withdraws one, on the website.'];
-  return into && body.file.type !== 'text/plain' ? ['A prompt is plain text, written in the book.'] : [];
+  return into && !PROMPT_TYPES.includes(body.file.type) ? ['A prompt is text, written at its desk in the book.'] : [];
 }
 
 /** Where an asset sits, that its features exist, whose a prompt is, and that a withdrawn asset stays withdrawn. */

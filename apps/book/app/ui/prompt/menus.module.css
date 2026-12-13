@@ -1,0 +1,52 @@
+/* The desk's two small menus: the "/" list of blocks under the cursor, and the bar over selected words. Both are
+   raised surfaces in the interface face, so they read as tools and never as part of the prompt. */
+.slash {
+  position: fixed;
+  left: var(--left);
+  top: var(--top);
+  margin: var(--space-2) 0;
+  z-index: 5;
+  display: grid;
+  width: 280px;
+  max-height: 320px;
+  padding: var(--space-1);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--menu-shadow);
+}
+.above { transform: translateY(calc(-100% - var(--space-5))); }
+.block {
+  display: grid;
+  padding: 6px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.name { font: 500 var(--ui-body)/var(--ui-row) var(--face-ui); }
+.hint { color: var(--ink-3); font: 400 var(--ui-meta)/1.4 var(--face-ui); }
+.bar {
+  display: flex;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--menu-shadow);
+}
+.mark {
+  min-width: 30px;
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 var(--ui-small)/1.4 var(--face-ui);
+  cursor: pointer;
+}
+.mark:hover { background: var(--sunk); }
+.on { background: var(--selected); }

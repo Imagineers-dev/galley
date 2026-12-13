@@ -24,7 +24,7 @@ import { Meta, TextLink } from '../../../ui/parts/text';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AssetPage({ params, searchParams }: { params: Promise<{ book: string; slug: string }>; searchParams: Promise<{ attach?: string; write?: string; saved?: string }> }) {
+export default async function AssetPage({ params, searchParams }: { params: Promise<{ book: string; slug: string }>; searchParams: Promise<{ attach?: string; write?: string }> }) {
   const { book, slug } = await params;
   const { now, asOf } = await loadBook(book);
   const id = ids.asset(slug);
@@ -46,7 +46,7 @@ export default async function AssetPage({ params, searchParams }: { params: Prom
   if (formOf(asset) === 'prompt') {
     return (
       <Frame book={book} now={now} trail={trail}>
-        <Sheet><Desk book={book} now={now} record={record} editor={!asOf && (await isEditor())} refused={query.write} saved={Boolean(query.saved)} /></Sheet>
+        <Sheet><Desk book={book} now={now} record={record} editor={!asOf && (await isEditor())} refused={query.write} /></Sheet>
       </Frame>
     );
   }

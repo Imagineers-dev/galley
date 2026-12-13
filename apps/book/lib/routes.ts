@@ -58,8 +58,8 @@ export const href = {
   file: (book: string, hash: string) => `/${book}/file/${hash}`,
   /** A section of documents (Research, or one the book defined), at one folder and tag when given. */
   section: (book: string, section: string, q: { folder?: string; tag?: string } = {}) => `/${book}/s/${section}${query(q)}`,
-  /** The desk for a new prompt, in a problem space (a folder of Prompts) and from a starting point when given. */
-  newPrompt: (book: string, q: { folder?: string; from?: string } = {}) => `/${book}/prompt${query(q)}`,
+  /** The desk for a new prompt, in a problem space (a folder of Prompts) when given. */
+  newPrompt: (book: string, q: { folder?: string } = {}) => `/${book}/prompt${query(q)}`,
   /** Where the editor's upload form sends a file. */
   attach: (book: string) => `/api/attach/${book}`,
   /** Where the editor's writing forms send a document or a prompt. */

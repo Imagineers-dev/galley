@@ -3,8 +3,8 @@
 // and addressed; where a new one may start; and what happens to words the editor has not saved yet.
 import { describe, expect, it } from 'vitest';
 import { formOf } from '../lib/book/asset-types';
-import { PROMPT_STARTS, promptStart } from '../lib/book/prompt-starts';
-import { draftKey, draftStands, promptAddress, promptSlug, readDraft, titleFromText } from '../lib/book/prompts';
+import { PROMPT_STARTS } from '../lib/book/prompt-starts';
+import { asWritten, draftKey, forEditor, draftStands, promptAddress, promptSlug, readDraft, titleFromText } from '../lib/book/prompts';
 import { sectionNamed, sectionsOf } from '../lib/book/sections';
 import type { BookRecord } from '../lib/book/types';
 import { current } from '../lib/book/views';
@@ -14,7 +14,7 @@ import { href } from '../lib/routes';
 let tick = 0;
 const rec = (id: string, kind: BookRecord['kind'], body: object, by = 'agent:claude'): BookRecord =>
   ({ book: 'b', id, kind, by, at: new Date(Date.UTC(2026, 11, 13, 9, 0, tick++)).toISOString(), replaces: null, body: body as Record<string, unknown> });
-const file = (type = 'text/plain', name = 'p.txt', hash = 'a') => ({ name, type, size: 10, hash: hash.repeat(64) });
+const file = (type = 'text/markdown', name = 'p.md', hash = 'a') => ({ name, type, size: 10, hash: hash.repeat(64) });
 const prompt = { title: 'Dimensions', slug: 'bot-dimensions', section: 'prompts', folder: 'bot', file: file() };
 const now = current([
   rec('project', 'project', { title: 'P', forWriter: 'x' }),
@@ -28,8 +28,10 @@ describe('the Prompts section', () => {
   it('is in every book, after Research, and what is filed there is a prompt', () => {
     expect(sectionsOf(current([rec('project', 'project', { title: 'P', forWriter: 'x' })])).map((s) => s.slug)).toEqual(['research', 'prompts']);
     expect(formOf(prompt)).toBe('prompt');
-    expect(formOf({ file: file(), folder: 'notes' })).toBe('text');
-    expect(href.newPrompt('b', { folder: 'bot', from: 'tuples' })).toBe('/b/prompt?folder=bot&from=tuples');
+    expect(formOf({ file: file(), folder: 'notes' })).toBe('markdown');
+    expect(formOf({ ...prompt, file: file('text/plain', 'p.txt') })).toBe('prompt');
+    expect(formOf({ ...prompt, file: file('application/pdf', 'p.pdf') })).toBe('pdf');
+    expect(href.newPrompt('b', { folder: 'bot' })).toBe('/b/prompt?folder=bot');
   });
 
   it('is not renamed or taken away by a section record, whoever writes it', () => {
@@ -43,7 +45,7 @@ describe('the Prompts section', () => {
 describe('a prompt is the editor\'s own words', () => {
   it('lets the editor write one, change it, move it and withdraw it', () => {
     expect(propose({ ...prompt, slug: 'new' }, 'editor')).toEqual([]);
-    expect(propose({ ...prompt, folder: 'other', file: file('text/plain', 'p.txt', 'b') }, 'editor', 'asset:bot-dimensions')).toEqual([]);
+    expect(propose({ ...prompt, folder: 'other', file: file('text/markdown', 'p.md', 'b') }, 'editor', 'asset:bot-dimensions')).toEqual([]);
     expect(propose({ ...prompt, withdrawn: { reason: 'a trial' } }, 'editor', 'asset:bot-dimensions')).toEqual([]);
   });
 
@@ -62,8 +64,8 @@ describe('a prompt is the editor\'s own words', () => {
     expect(change({ title: 'Dimensions', slug: 'bot-dimensions', section: 'research', folder: '', file: file('text/markdown', 'p.md', 'c') })).toMatch(EDITOR_ONLY);
   });
 
-  it('holds plain text only', () => {
-    expect(propose({ ...prompt, slug: 'new', file: file('text/html', 'p.html') }, 'editor')).toEqual(['A prompt is plain text, written in the book.']);
+  it('holds text only', () => {
+    expect(propose({ ...prompt, slug: 'new', file: file('text/html', 'p.html') }, 'editor')).toEqual(['A prompt is text, written at its desk in the book.']);
   });
 });
 
@@ -78,6 +80,25 @@ describe('naming and pointing to a prompt', () => {
     expect(promptSlug('a'.repeat(50), 'b'.repeat(50), () => false).length).toBeLessThanOrEqual(60);
   });
 
+  it('keeps a prompt exactly as typed: tags, backslashes and marks an agent reads as text, with code left alone', () => {
+    expect(asWritten('check snake\\_case and 2 \\* 3\n\n\n')).toBe('check snake_case and 2 * 3\n');
+    expect(asWritten('&lt;example&gt;a\\\\b, C:\\\\temp, \\[1\\] &amp; \\`tick\\`&lt;/example&gt;')).toBe('<example>a\\b, C:\\temp, [1] & `tick`</example>\n');
+    expect(asWritten('use `a\\_b &lt;` here\n```\nx \\* y &lt; z\n```')).toBe('use `a\\_b &lt;` here\n```\nx \\* y &lt; z\n```\n');
+    expect(asWritten('\\# not a heading, 2026\\. not a list')).toBe('\\# not a heading, 2026. not a list\n');
+    expect(asWritten('2026\\. was a year\n\\- not a point')).toBe('2026\\. was a year\n\\- not a point\n');
+    expect(asWritten('one  \ntwo\n\n&nbsp;\n\nthree')).toBe('one\ntwo\n\n\n\nthree\n');
+    expect(asWritten('\n\n')).toBe('');
+  });
+
+  it('gives the editor a kept prompt so that it shows, and is kept again, as it was typed', () => {
+    expect(forEditor('<example>a\\b & C:\\temp \\[x\\]</example>')).toBe('&lt;example>a\\b &amp; C:\\temp \\\\[x\\\\]&lt;/example>');
+    expect(forEditor('```\n<b> \\[\n```\nand `<i>`')).toBe('```\n<b> \\[\n```\nand `<i>`');
+    expect(forEditor('\\# kept\n- **bold** stays')).toBe('\\# kept\n- **bold** stays');
+    expect(forEditor('__init__ | a | ![pic](x) [INST]')).toBe('\\_\\_init\\_\\_ \\| a \\| \\![pic](x) [INST]');
+    // What the editor writes back for each of these is undone to the same text (checked on screen).
+    for (const typed of ['<example>hi</example>\n', 'a\\b and \\[x\\]\n', 'Tom & Jerry &lt;\n', '__init__ and | a | b |\n', 'see ![pic](x)\n']) expect(asWritten(forEditor(typed).replace(/>/g, '&gt;'))).toBe(typed);
+  });
+
   it('gives an agent the book and the asset to read', () => {
     expect(promptAddress('shop', 'asset:bot-dimensions', 'Dimensions')).toContain('book "shop" and asset "asset:bot-dimensions"');
   });
@@ -85,8 +106,6 @@ describe('naming and pointing to a prompt', () => {
   it('offers the four steps of the chain to start from, each with words to rewrite', () => {
     expect(PROMPT_STARTS.map((s) => s.slug)).toEqual(['problem', 'dimensions', 'tuples', 'queries']);
     for (const s of PROMPT_STARTS) expect(s.text.trim().length).toBeGreaterThan(100);
-    expect(promptStart('tuples')?.title).toBe('Tuples');
-    expect(promptStart('nothing')).toBeUndefined();
   });
 });
 

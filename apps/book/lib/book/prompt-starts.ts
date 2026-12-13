@@ -1,6 +1,6 @@
 // Where a new prompt may start: the four steps of building a first set of test requests for a product. You state the
 // problem, name the dimensions along which requests differ, combine their values, and turn each combination into the
-// message a person would send. Each is a draft to rewrite, never a prompt to keep as it is. Pure.
+// message a person would send. Each is a draft in Markdown to rewrite, never a prompt to keep as it is. Pure.
 
 export type PromptStart = { slug: string; title: string; about: string; text: string };
 
@@ -9,16 +9,20 @@ export const PROMPT_STARTS: PromptStart[] = [
     slug: 'problem',
     title: 'Problem statement',
     about: 'What the product does, for whom, and where it may go wrong',
-    text: `What the product does
+    text: `## What the product does
+
 {{Two or three sentences: who uses it, and what they come to get done.}}
 
-Who writes to it
+## Who writes to it
+
 {{The kinds of people who send it requests, and what each of them wants.}}
 
-What a good answer is
+## What a good answer is
+
 {{What it must always do, and what it must never do.}}
 
-Where it may go wrong
+## Where it may go wrong
+
 {{The failures you have seen or already suspect.}}
 `,
   },
@@ -73,6 +77,3 @@ Write the message this person would really send.
 `,
   },
 ];
-
-/** The starting point with this slug, if there is one. */
-export const promptStart = (slug: string | undefined) => PROMPT_STARTS.find((s) => s.slug === slug);
