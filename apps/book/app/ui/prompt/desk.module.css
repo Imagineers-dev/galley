@@ -1,0 +1,40 @@
+/* The desk where the editor writes a prompt: three fields with no boxes (the problem space, the title, the prompt),
+   set like a page of the book, so nothing sits between the writer and the words. The text grows with what is written. */
+.desk { display: grid; gap: var(--space-3); }
+.space { width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink-3); font: 500 var(--ui-meta)/1.4 var(--face-ui); }
+.title {
+  composes: titleFace from '../parts/type.module.css';
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--title-page); line-height: 1.1;
+  letter-spacing: -.015em;
+}
+.text {
+  display: block;
+  width: 100%;
+  max-width: var(--read-measure);
+  min-height: 50vh;
+  margin-top: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: var(--read-weight) var(--read-size)/var(--read-leading) var(--face-read);
+  letter-spacing: var(--read-track);
+  resize: none;
+  field-sizing: content;
+}
+.space::placeholder, .title::placeholder, .text::placeholder { color: var(--ink-3); opacity: 1; }
+/* Beside the writing: where the words stand, what to do with them, and where a new prompt may start. */
+.tools { display: grid; gap: var(--space-3); }
+.state { margin: 0; color: var(--ink-2); font: 400 var(--ui-small)/1.5 var(--face-ui); }
+.starts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.start { display: block; color: var(--ink); font: 500 var(--ui-body)/var(--ui-row) var(--face-ui); }
+.start:hover { text-decoration: underline; text-decoration-color: var(--link-line); }
+.startAbout { display: block; color: var(--ink-3); font: 400 var(--ui-small)/1.45 var(--face-ui); }
+@media (max-width: 759px) {
+  .title { font-size: var(--title-page-compact); }
+}

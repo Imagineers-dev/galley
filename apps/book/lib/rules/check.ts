@@ -114,7 +114,7 @@ export function refusals(now: Current, record: Proposed): string[] {
       break;
     }
     case 'asset':
-      out.push(...assetRefusals(now, record.id, body as Asset));
+      out.push(...assetRefusals(now, record.id, body as Asset, record.by));
       break;
     case 'section':
       out.push(...sectionRefusals(now, record.id, body as Section));

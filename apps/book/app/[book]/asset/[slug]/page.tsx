@@ -1,4 +1,4 @@
-// One asset: a document written in the book (read as a page of it), slides to present, or any file attached to the
+// One asset: a prompt at its desk, a document written in the book (read as a page of it), slides to present, or any file attached to the
 // book. It says where it sits (its feature, or its folder in a section), its tags and the features it informs.
 import { notFound } from 'next/navigation';
 import { type Asset, FORM_NAMES, attachedBy, formOf, sectionOf, sizeInWords } from '../../../../lib/book/asset-types';
@@ -13,6 +13,7 @@ import { AssetView } from '../../../ui/asset/asset-view';
 import { BookIcon } from '../../../ui/book-icon';
 import { AttachForm } from '../../../ui/asset/attach-form';
 import { WrittenPage } from '../../../ui/asset/written-page';
+import { Desk } from '../../../ui/prompt/desk';
 import { AssetTags } from '../../../ui/asset/asset-tags';
 import { Frame } from '../../../ui/frame';
 import { MoveForm } from '../../../ui/sorting/move-form';
@@ -23,7 +24,7 @@ import { Meta, TextLink } from '../../../ui/parts/text';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AssetPage({ params, searchParams }: { params: Promise<{ book: string; slug: string }>; searchParams: Promise<{ attach?: string; write?: string }> }) {
+export default async function AssetPage({ params, searchParams }: { params: Promise<{ book: string; slug: string }>; searchParams: Promise<{ attach?: string; write?: string; saved?: string }> }) {
   const { book, slug } = await params;
   const { now, asOf } = await loadBook(book);
   const id = ids.asset(slug);
@@ -42,6 +43,13 @@ export default async function AssetPage({ params, searchParams }: { params: Prom
   const query = await searchParams;
   // A meeting's transcript: the meeting that points to it, which the editor may move to another book.
   const meeting = [...now.values()].find((r) => r.kind === 'meeting' && r.body.transcript === id && !r.body.withdrawn);
+  if (formOf(asset) === 'prompt') {
+    return (
+      <Frame book={book} now={now} trail={trail}>
+        <Sheet><Desk book={book} now={now} record={record} editor={!asOf && (await isEditor())} refused={query.write} saved={Boolean(query.saved)} /></Sheet>
+      </Frame>
+    );
+  }
   if (asset.written) {
     return (
       <Frame book={book} now={now} trail={trail}>

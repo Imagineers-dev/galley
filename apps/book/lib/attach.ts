@@ -18,6 +18,8 @@ export type Placing = { feature?: string; section?: string; folder?: string; tag
 export type Attaching = {
   /** To change an asset already in the book: its id. Without it, a new asset is added. */
   asset?: string;
+  /** The version of that asset the writer read (its time): a change made from an older one is refused. */
+  base?: string;
   title?: string;
   slug?: string;
   about?: string;
@@ -72,6 +74,7 @@ export async function attach(book: string, by: string, a: Attaching): Promise<Bo
     if (a.asset && old?.kind !== 'asset') throw new Refused([`No asset "${a.asset}" in this book.`]);
     const was = (old?.body ?? {}) as Partial<Asset>;
     if (was.withdrawn) throw new Refused(['This asset was withdrawn; attach the file again under a new slug.']);
+    if (a.base && old && old.at !== a.base) throw new Refused(['This changed in the book after you opened it, so it was not saved over the newer version.']);
     if ((a.place?.tags || a.place?.informs) && !inSection(was, a.place)) throw new Refused(['Tags and informs are for documents filed in a section.']);
     const title = a.title ?? was.title;
     if (!title) throw new Refused(['An asset has a title.']);

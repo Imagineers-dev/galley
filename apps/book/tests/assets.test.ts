@@ -111,7 +111,7 @@ describe('sections beside the product', () => {
   const section = (body: object, id = 'section:design') => refusals(now, { id, kind: 'section', by: 'agent:claude', replaces: null, body: body as Record<string, unknown> });
 
   it('lists Research first, under the name the book gave it, then the sections defined, and never one taken away', () => {
-    expect(sectionsOf(now).map((s) => [s.slug, s.title])).toEqual([['research', 'Discovery'], ['meetings', 'Meeting notes']]);
+    expect(sectionsOf(now).map((s) => [s.slug, s.title])).toEqual([['research', 'Discovery'], ['prompts', 'Prompts'], ['meetings', 'Meeting notes']]);
     expect(sectionsOf(current([rec('project', 'project', { title: 'P', forWriter: 'x' })]))[0]).toMatchObject({ slug: 'research', title: 'Research' });
   });
 

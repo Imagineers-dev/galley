@@ -55,7 +55,7 @@ export function registerAssetTools(server: McpServer) {
   }, ({ book: n, asset, reason }, x) => run(async () => ({ withdrawn: (await withdrawAsset(n, as(x, n), asset, reason)).id })));
 
   server.registerTool('book_read_asset', {
-    description: 'Read one asset: where it sits and, for a text file (HTML, markdown, CSV, JSON) of at most 1 MB, its text.',
+    description: 'Read one asset: where it sits, who wrote this version (by) and, for a text file (HTML, markdown, CSV, JSON, a prompt) of at most 1 MB, its text.',
     inputSchema: { book, asset: z.string() },
   }, ({ book: n, asset }) => run(async () => {
     const found = (await load(n)).get(asset);
@@ -63,6 +63,6 @@ export function registerAssetTools(server: McpServer) {
     const body = found.body as Asset;
     const readable = isText(body.file.type) && body.file.size <= TEXT_LIMIT;
     const bytes = readable ? await readRange(n, body.file.hash, body.file.size) : null;
-    return { id: asset, ...body, ...(bytes ? { text: bytes.toString('utf8') } : {}) };
+    return { id: asset, by: found.by, ...body, ...(bytes ? { text: bytes.toString('utf8') } : {}) };
   }));
 }

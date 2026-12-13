@@ -1,7 +1,9 @@
-// The editor writes a document from the website: a new one in a section or on a feature, or a new version of one. A
-// plain form posts here. Only the editor, from this site, today; every redirect stays on this site. With sign-in off
+// The editor writes from the website: a document (a new one in a section or on a feature, or a new version of one),
+// or a prompt at its desk, which they may also take out of the book. A plain form posts here. Only the editor, from this site, today; every redirect stays on this site. With sign-in off
 // (lib/server/session.ts), whoever opens the book on this machine is the editor.
 import { MAX_WRITTEN_BYTES, writeDocument } from '../../../../lib/attach';
+import { PROMPTS } from '../../../../lib/book/asset-types';
+import { withdrawPrompt, writePrompt } from '../../../../lib/prompts';
 import { safeBack } from '../../../../lib/book/links';
 import { asOf } from '../../../../lib/load';
 import { href, isBookName } from '../../../../lib/routes';
@@ -31,15 +33,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ boo
   const document = text(form, 'document') || undefined;
   const tags = text(form, 'tags').split(',').map((t) => t.trim()).filter(Boolean);
   try {
-    const record = await writeDocument(book, 'editor', {
-      asset: document,
-      title: text(form, 'title') || undefined,
-      format: text(form, 'format') === 'html' ? 'html' : 'markdown',
-      text: String(form.get('text') ?? ''),
-      place: text(form, 'feature') ? { feature: text(form, 'feature') }
-        : form.has('section') && !document ? { section: text(form, 'section'), folder: text(form, 'folder'), tags } : undefined,
-    });
-    return go(href.asset(book, record.id));
+    if (form.has('withdraw')) {
+      await withdrawPrompt(book, document ?? '', text(form, 'withdraw'));
+      return go(href.section(book, PROMPTS));
+    }
+    const record = form.has('prompt')
+      ? await writePrompt(book, { asset: document, base: text(form, 'base') || undefined, title: text(form, 'title'), folder: text(form, 'folder'), text: String(form.get('text') ?? '') })
+      : await writeDocument(book, 'editor', {
+        asset: document,
+        title: text(form, 'title') || undefined,
+        format: text(form, 'format') === 'html' ? 'html' : 'markdown',
+        text: String(form.get('text') ?? ''),
+        place: text(form, 'feature') ? { feature: text(form, 'feature') }
+          : form.has('section') && !document ? { section: text(form, 'section'), folder: text(form, 'folder'), tags } : undefined,
+      });
+    // A prompt's desk hears that the book took it, and only then lets go of the words it kept in the browser.
+    return go(`${href.asset(book, record.id)}${form.has('prompt') ? '?saved=1' : ''}`);
   } catch (error) {
     return go(back(here, reasonsOf(error).join(' ')));
   }

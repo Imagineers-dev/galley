@@ -37,6 +37,9 @@ export type Asset = {
 /** The section every book has, unless it is taken away: where a product's research is filed. */
 export const RESEARCH = 'research';
 
+/** The section every book has for the editor's prompts: plain text only the editor writes (lib/book/prompts.ts). */
+export const PROMPTS = 'prompts';
+
 /** The section an asset is filed in, or undefined for an asset on a feature. */
 export const sectionOf = (asset: Pick<Asset, 'section' | 'folder'>): string | undefined =>
   asset.section ?? (asset.folder !== undefined ? RESEARCH : undefined);
@@ -45,9 +48,10 @@ export const sectionOf = (asset: Pick<Asset, 'section' | 'folder'>): string | un
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 /** How a file is shown, from its media type. */
-export type AssetForm = 'written' | 'diagram' | 'slides' | 'page' | 'markdown' | 'image' | 'pdf' | 'video' | 'audio' | 'text' | 'file';
+export type AssetForm = 'prompt' | 'written' | 'diagram' | 'slides' | 'page' | 'markdown' | 'image' | 'pdf' | 'video' | 'audio' | 'text' | 'file';
 
-export function formOf(asset: Pick<Asset, 'file' | 'slides' | 'written' | 'diagram'>): AssetForm {
+export function formOf(asset: Pick<Asset, 'file' | 'slides' | 'written' | 'diagram' | 'section' | 'folder'>): AssetForm {
+  if (sectionOf(asset) === PROMPTS && asset.file.type === 'text/plain') return 'prompt';
   if (asset.written) return 'written';
   if (asset.diagram) return 'diagram';
   const type = asset.file.type.split(';')[0].trim().toLowerCase();
@@ -63,7 +67,7 @@ export function formOf(asset: Pick<Asset, 'file' | 'slides' | 'written' | 'diagr
 
 /** The words for each form, as the book shows them. */
 export const FORM_NAMES: Record<AssetForm, string> = {
-  written: 'Document', diagram: 'Diagram', slides: 'Slides', page: 'Page', markdown: 'Document', image: 'Image', pdf: 'PDF', video: 'Video', audio: 'Audio', text: 'Text', file: 'File',
+  prompt: 'Prompt', written: 'Document', diagram: 'Diagram', slides: 'Slides', page: 'Page', markdown: 'Document', image: 'Image', pdf: 'PDF', video: 'Video', audio: 'Audio', text: 'Text', file: 'File',
 };
 
 /** A folder path written the one way: lower-case parts joined by "/", no empty parts. */

@@ -13,6 +13,7 @@
   cursor: pointer;
 }
 .button:hover { border-color: var(--ink-3); }
+.button:disabled { opacity: .5; cursor: default; }
 .main, .main:hover { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 .small { padding: 5px var(--space-3); color: var(--ink-2); font-size: var(--ui-small); }
 .quiet { padding: 6px var(--space-3); border-color: transparent; background: transparent; color: var(--ink-2); font-size: var(--ui-small); }

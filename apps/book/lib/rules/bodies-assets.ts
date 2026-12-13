@@ -1,7 +1,7 @@
 // The shapes of an asset record (lib/book/asset-types.ts) and a section record (lib/book/sections.ts), and the rules
 // for writing them. Refusals are read by agents.
 import { z } from 'zod';
-import { type Asset, MAX_FILE_BYTES, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from '../book/asset-types';
+import { type Asset, MAX_FILE_BYTES, PROMPTS, WRITTEN_TYPES, folderPath, sectionOf, tagOf } from '../book/asset-types';
 import { documentsIn } from '../book/assets';
 import { ASPECT_LIMITS } from '../book/diagram';
 import { icon } from './bodies-icon';
@@ -54,9 +54,21 @@ export const assetBodies = {
 
 const isFeature = (now: Current, id: string) => now.get(id)?.kind === 'feature';
 
-/** Where an asset sits, that its features exist, and that a withdrawn asset stays withdrawn. */
-export function assetRefusals(now: Current, id: string, body: Asset): string[] {
-  const out: string[] = [];
+/**
+ * A prompt is the editor's own words, which agents may be told to follow: so nothing is written into Prompts, and
+ * nothing already there is changed, moved, tagged or withdrawn, by anyone but the editor.
+ */
+function promptRefusals(now: Current, id: string, body: Asset, by: string): string[] {
+  const was = now.get(id)?.body as Asset | undefined;
+  const into = sectionOf(body) === PROMPTS;
+  if (!into && !(was && sectionOf(was) === PROMPTS)) return [];
+  if (by !== 'editor') return ['Prompts are the editor\'s own words: only the editor writes, changes or withdraws one, on the website.'];
+  return into && body.file.type !== 'text/plain' ? ['A prompt is plain text, written in the book.'] : [];
+}
+
+/** Where an asset sits, that its features exist, whose a prompt is, and that a withdrawn asset stays withdrawn. */
+export function assetRefusals(now: Current, id: string, body: Asset, by: string): string[] {
+  const out: string[] = promptRefusals(now, id, body, by);
   if (id !== ids.asset(body.slug)) out.push(`An asset's id is asset:<its slug>, here "${ids.asset(body.slug)}".`);
   const section = sectionOf(body);
   if ((body.feature === undefined) === (section === undefined)) {
@@ -80,6 +92,7 @@ export function assetRefusals(now: Current, id: string, body: Asset): string[] {
 export function sectionRefusals(now: Current, id: string, body: Section): string[] {
   const out: string[] = [];
   if (id !== `section:${body.slug}`) out.push(`A section's id is section:<its slug>, here "section:${body.slug}".`);
+  if (body.slug === PROMPTS) out.push('Prompts is the editor\'s own section in every book: it is not renamed or taken away.');
   if (RESERVED_SECTIONS.has(body.slug)) out.push(`"${body.slug}" names the book's own features; choose another slug.`);
   const held = documentsIn(now, body.slug).length;
   if (body.withdrawn && held) out.push(`This section holds ${held} document${held === 1 ? '' : 's'}: move or withdraw them first.`);
