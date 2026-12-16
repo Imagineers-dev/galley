@@ -21,6 +21,7 @@ import { BookIcon } from '../book-icon';
 import { BrandMark } from './brand-mark';
 import { Count } from './count';
 import { NavItem } from './nav-item';
+import navStyles from './nav-item.module.css';
 import { NavIcon, NavLabel, WaitsDot } from './nav-parts';
 import { NavSync } from './nav-sync';
 import { type NavNode, NavTree } from './nav-tree';
@@ -102,12 +103,17 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
           <section key={s.key} className={styles.section} aria-label={s.label}><NavTree nodes={[s]} open={open} /></section>
         ))}
       </NavSync>
-      {deliversProduct(now) && (
+      {deliversProduct(now) ? (
         <section className={`${styles.section} ${styles.quiet}`} aria-label="Keeping watch">
           <div className={styles.heading}><Label as="h2" tone="canvas" gap="none">Keeping watch</Label></div>
           <NavItem to={href.sorting(book)}><NavLabel>Sorting meetings</NavLabel><Count n={sorting.forAgent} label="Meetings that arrived and will be sorted in a few minutes" /><Count n={sorting.forYou} tone="waiting" label="Meetings waiting for you to choose their book" /></NavItem>
           <NavItem to={href.production(book)}>Production</NavItem>
           <NavItem to={href.agents(book)} match="within">The agents</NavItem>
+          <a href={href.export(book)} download className={navStyles.item}>Export for agents</a>
+        </section>
+      ) : (
+        <section className={`${styles.section} ${styles.quiet}`} aria-label="Book export">
+          <a href={href.export(book)} download className={navStyles.item}>Export for agents</a>
         </section>
       )}
     </aside>

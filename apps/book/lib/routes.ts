@@ -56,6 +56,8 @@ export const href = {
   asset: (book: string, id: string) => `/${book}/asset/${after(id)}`,
   /** A file's bytes, by the hash of its bytes, so the address never serves anything else. */
   file: (book: string, hash: string) => `/${book}/file/${hash}`,
+  /** Portable agent-friendly ZIP export of the whole active book. */
+  export: (book: string) => `/${book}/export`,
   /** A section of documents (Research, or one the book defined), at one folder and tag when given. */
   section: (book: string, section: string, q: { folder?: string; tag?: string } = {}) => `/${book}/s/${section}${query(q)}`,
   /** The desk for a new prompt, in a problem space (a folder of Prompts) when given. */

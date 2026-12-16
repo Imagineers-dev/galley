@@ -2,6 +2,7 @@
 import { createMcpHandler, withMcpAuth } from 'mcp-handler';
 import { registerAgendaTools } from '../../../lib/mcp/agenda-tools';
 import { registerAssetTools } from '../../../lib/mcp/asset-tools';
+import { registerExportTools } from '../../../lib/mcp/export-tools';
 import { registerIconTools } from '../../../lib/mcp/icon-tools';
 import { registerGuideTools } from '../../../lib/mcp/guide-tools';
 import { registerInboxTools } from '../../../lib/mcp/inbox-tools';
@@ -37,6 +38,7 @@ const handler = createMcpHandler((mcp) => {
   registerAgendaTools(server);
   registerSortingTools(server);
   registerPartTools(server);
+  registerExportTools(server);
 }, { serverInfo: { name: 'galley', version: GALLEY_VERSION }, instructions: INSTRUCTIONS }, {
   basePath: '/api',
   maxDuration: 60,
