@@ -1,4 +1,4 @@
-// Tickets in one book: lightweight task tracking with 1:1 Jira tracing, List and Kanban Board views,
+// Tickets in one book: lightweight task tracking with 1:1 Jira tracing, Lanes (default) and Top-down views,
 // and filters for what needs a Jira update.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -60,7 +60,7 @@ export default async function TicketsPage({
 
   const refused = await refusalOf(TICKET_REFUSAL_COOKIE, q.err);
   const editable = !asOf && (await isEditor());
-  const view = q.view === 'board' ? 'board' : 'list';
+  const view = q.view === 'list' ? 'list' : 'lanes';
   const sync = q.sync === 'needs-sync' || q.sync === 'unlinked' || q.sync === 'synced' ? q.sync : undefined;
   const type = (TICKET_TYPES as readonly string[]).includes(q.type ?? '') ? (q.type as TicketType) : undefined;
   const feature = q.feature || undefined;
@@ -74,10 +74,10 @@ export default async function TicketsPage({
     .filter((w) => w.body.state !== 'done')
     .map((w) => ({ id: w.id, label: `${featureTitles.get(w.body.feature) ?? w.body.feature} — ${w.body.title}` }));
 
-  const here = href.tickets(book, { view: view === 'board' ? 'board' : undefined, sync, type, feature });
+  const here = href.tickets(book, { view: view === 'list' ? 'list' : undefined, sync, type, feature });
   const linkWith = (patch: Partial<Query>) =>
     href.tickets(book, {
-      view: patch.view !== undefined ? patch.view : view === 'board' ? 'board' : undefined,
+      view: patch.view !== undefined ? patch.view : view === 'list' ? 'list' : undefined,
       sync: patch.sync !== undefined ? patch.sync : sync,
       type: patch.type !== undefined ? patch.type : type,
       feature: patch.feature !== undefined ? patch.feature : feature,
@@ -124,8 +124,8 @@ export default async function TicketsPage({
                 {TYPE_LABELS[t]}
               </Link>
             ))}
-            <Link href={linkWith({ view: '' })} className={`${styles.pill} ${view === 'list' ? styles.active : ''}`}>List</Link>
-            <Link href={linkWith({ view: 'board' })} className={`${styles.pill} ${view === 'board' ? styles.active : ''}`}>Board</Link>
+            <Link href={linkWith({ view: '' })} className={`${styles.pill} ${view === 'lanes' ? styles.active : ''}`}>Lanes</Link>
+            <Link href={linkWith({ view: 'list' })} className={`${styles.pill} ${view === 'list' ? styles.active : ''}`}>Top down</Link>
           </div>
         </div>
 
@@ -135,7 +135,7 @@ export default async function TicketsPage({
           </div>
         )}
 
-        {view === 'board' ? (
+        {view === 'lanes' ? (
           <TicketBoard book={book} here={here} tickets={filtered} allTickets={all} editable={editable} />
         ) : (
           <TicketList book={book} here={here} tickets={filtered} allTickets={all} featureTitles={featureTitles} editable={editable} />
