@@ -11,6 +11,7 @@ import { folderKey, sectionKey } from '../../../lib/book/nav-open';
 import { sectionsOf } from '../../../lib/book/sections';
 import { formOf } from '../../../lib/book/asset-types';
 import { deliversProduct } from '../../../lib/book/study';
+import { ticketCounts } from '../../../lib/book/tickets';
 import { type Current, type Entry, type FeatureNode, featureTree, readingList } from '../../../lib/book/views';
 import { wordsOf } from '../../../lib/book/vocabulary';
 import { href } from '../../../lib/routes';
@@ -39,6 +40,7 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
 }) {
   const words = wordsOf(now);
   const waits = waitingFeatures(now);
+  const tickets = ticketCounts(now);
   const holds = (n: FeatureNode): boolean => waits.has(n.id) || n.children.some(holds);
   // A feature, at any depth: the features under it, then its slides and documents.
   const feature = (n: FeatureNode): NavNode => ({
@@ -93,6 +95,7 @@ export function Sidebar({ book, now, books, waiting, disagreements, open, toDo, 
       <nav className={styles.now} aria-label="Now">
         <div className={styles.heading}><Label tone="canvas" gap="none">Now</Label></div>
         <NavItem to={href.today(book)} kind="primary"><NavIcon name="today" /><NavLabel>Today</NavLabel><Count n={toDo} label="Still to do on today's plan" /></NavItem>
+        <NavItem to={href.tickets(book)} match="within" kind="primary"><NavIcon name="tickets" /><NavLabel>Tickets</NavLabel>{tickets.needsSync > 0 ? <Count n={tickets.needsSync} tone="waiting" label="Tickets changed since last Jira sync" /> : <Count n={tickets.open} label="Open tickets" />}</NavItem>
         <NavItem to={href.book(book)} kind="primary"><NavIcon name="stand" /><NavLabel>Overview</NavLabel><Count n={disagreements} tone="event" label="Where the book and the world disagree" /></NavItem>
         <NavItem to={href.inbox(book)} kind="primary"><NavIcon name="inbox" /><NavLabel>Waiting on you</NavLabel><Count n={waiting} tone="waiting" /></NavItem>
         <NavItem to={href.inMotion(book)} kind="primary"><NavIcon name="motion" /><NavLabel>{words.inMotion}</NavLabel></NavItem>

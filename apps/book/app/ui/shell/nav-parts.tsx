@@ -11,6 +11,7 @@ const paths = {
   file: 'M7 3h7l4 4v14H7zM14 3v4h4',
   folder: 'M3.5 18V6h6l2 2.5h9V18z',
   today: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9.5 15l2 2 3.5-4',
+  tickets: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4zM9 9h6M9 15h4',
 } as const;
 
 export function NavIcon({ name }: { name: keyof typeof paths }) {

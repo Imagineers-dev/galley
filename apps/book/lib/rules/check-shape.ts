@@ -37,7 +37,7 @@ export const same = (a: unknown, b: unknown): boolean =>
 function standing(now: Current) {
   const replaced = replacedBy(now);
   const live = new Set(liveTicks(now).map((t) => t.id));
-  return [...now.values()].filter((r) => !((r.kind === 'finding' || r.kind === 'question') && (r.body.withdrawn || replaced.has(r.id))) && (r.kind !== 'tick' || live.has(r.id)));
+  return [...now.values()].filter((r) => !((r.kind === 'finding' || r.kind === 'question') && (r.body.withdrawn || replaced.has(r.id))) && !(r.kind === 'ticket' && r.body.withdrawn) && (r.kind !== 'tick' || live.has(r.id)));
 }
 
 function underFeature(now: Current, id: string): string[] {

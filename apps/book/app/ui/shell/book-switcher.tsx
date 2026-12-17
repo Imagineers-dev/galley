@@ -11,7 +11,7 @@ import { Count } from './count';
 export type BookEntry = { book: string; title: string; waiting: number };
 
 /** The pages every book has, by the first part of their address under the book. */
-const SHARED = new Set(['inbox', 'diary', 'production', 'agents']);
+const SHARED = new Set(['inbox', 'diary', 'production', 'agents', 'tickets']);
 
 export function BookSwitcher({ book, books }: { book: string; books: BookEntry[] }) {
   const path = usePathname();

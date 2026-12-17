@@ -13,6 +13,7 @@ import { oversightBodies } from './bodies-oversight';
 import { partsBodies } from './bodies-parts';
 import { askAbout, promiseBodies, promiseBreaks, replyBuild, runProof, testCommand } from './bodies-promises';
 import { haveItWhen, pointers, startedBy, studyBodies } from './bodies-study';
+import { ticketBodies } from './bodies-tickets';
 
 const text = z.string().trim().min(1);
 /** Why a note, a feature or a piece of work was taken out, in one line. */
@@ -181,4 +182,5 @@ export const bodies = {
   ...studyBodies,
   ...partsBodies,
   ...meetingBodies,
+  ...ticketBodies,
 } as const;

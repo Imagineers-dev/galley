@@ -1,0 +1,84 @@
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.fieldLabel {
+  font-family: var(--face-ui);
+  font-size: var(--ui-meta);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--face-ui);
+  font-size: var(--ui-body);
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.subList {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.subRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-row);
+  background: var(--surface);
+}
+
+.subLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.subLink {
+  font-family: var(--face-ui);
+  font-size: var(--ui-body);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.subLink:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+}

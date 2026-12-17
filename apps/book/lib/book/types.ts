@@ -59,7 +59,9 @@ export type Kind =
   // The editor's plan for a day (types in ./agenda-types)
   | 'agenda'
   // A recorded meeting (types in ./meeting-types)
-  | 'meeting';
+  | 'meeting'
+  // Lightweight tickets for one-to-one Jira tracing (types in ./ticket-types)
+  | 'ticket';
 
 export type BookRecord = {
   book: string;

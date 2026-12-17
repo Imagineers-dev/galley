@@ -35,6 +35,10 @@ export const href = {
   diary: (book: string) => `/${book}/diary`,
   /** What the editor planned to work on in this book today, what earlier days left, and the days planned ahead. */
   today: (book: string) => `/${book}/today`,
+  /** Lightweight tickets for 1:1 Jira tracing: list or board, optionally filtered. */
+  tickets: (book: string, q: { view?: string; sync?: string; type?: string; feature?: string } = {}) => `/${book}/tickets${query(q)}`,
+  /** One ticket's detail page, by number or ticket id (`ticket:1`). */
+  ticket: (book: string, idOrNum: string | number) => `/${book}/tickets/${typeof idOrNum === 'number' ? idOrNum : after(idOrNum)}`,
   inMotion: (book: string) => `/${book}/in-motion`,
   read: (book: string) => `/${book}/read`,
   /** Sorting meetings into books: the same for every book, reached from any of them. */
@@ -67,5 +71,6 @@ export const href = {
   /** Where the editor's writing forms send a document or a prompt. */
   write: (book: string) => `/api/write/${book}`,
   decision: (book: string, id: string) => `/${book}/decision/${id.slice('decision:'.length)}`,
-  any: (book: string, id: string) => (id.startsWith('feature:') || id.startsWith('work:') ? `/${book}/f/${after(id)}` : undefined),
+  any: (book: string, id: string) =>
+    (id.startsWith('feature:') || id.startsWith('work:') ? `/${book}/f/${after(id)}` : id.startsWith('ticket:') ? `/${book}/tickets/${after(id)}` : undefined),
 };

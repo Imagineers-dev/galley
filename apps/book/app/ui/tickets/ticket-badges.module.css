@@ -1,0 +1,72 @@
+.code {
+  font-family: var(--face-code);
+  font-size: var(--ui-meta);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-family: var(--face-ui);
+  font-size: var(--ui-meta);
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--sunk);
+  white-space: nowrap;
+}
+
+.urgent {
+  border-color: var(--event);
+  color: var(--event);
+  background: var(--event-soft);
+}
+
+.high {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.bug {
+  color: var(--event);
+  background: var(--event-soft);
+  border-color: var(--event-soft);
+}
+
+.epic {
+  color: var(--icon-purple);
+}
+
+.story {
+  color: var(--icon-teal);
+}
+
+.jira {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--face-code);
+  font-size: var(--ui-meta);
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.jira:hover {
+  background: var(--sunk);
+}
+
+.unlinked {
+  font-family: var(--face-ui);
+  font-size: var(--ui-meta);
+  color: var(--ink-3);
+  white-space: nowrap;
+}

@@ -8,6 +8,7 @@ import { oversightRefusals } from './check-oversight';
 import { partsRefusals } from './check-parts';
 import { promiseRefusals } from './check-promises';
 import { switchedRefusals } from './check-switched';
+import { ticketRefusals } from './check-tickets';
 
 export const areaRefusals = (now: Current, record: Proposed, body: Record<string, unknown>): string[] => [
   ...governingRefusals(now, record, body),
@@ -17,4 +18,5 @@ export const areaRefusals = (now: Current, record: Proposed, body: Record<string
   ...agendaRefusals(now, record.kind, record.id, body),
   ...meetingRefusals(now, record, body),
   ...partsRefusals(now, record, body),
+  ...ticketRefusals(now, record, body),
 ];
